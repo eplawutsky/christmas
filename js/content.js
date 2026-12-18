@@ -42,7 +42,7 @@ window.HUB = {
 
   // Paste the Google Sheet web app address here (see SETUP.md).
   // Leave it empty ("") to play without the shared leaderboard.
-  scoresUrl: "",
+  scoresUrl: "https://script.google.com/macros/s/AKfycbwsIToHgTeSANNVWSSjPANpk1hegNuM1-_QOGrUMps01XhhEZm0rikNCzDWJveGDeecmg/exec",
 
   // ##########################################################
   // ##  SCORED: THE COMPETITION (one try each, on the board) ##
