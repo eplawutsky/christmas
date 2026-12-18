@@ -148,7 +148,10 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 
 /* groups */
 .gg { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px; margin: 8px 0; }
-.gg button { aspect-ratio: 1.15; border: 0; border-radius: 10px; background: #e6ece9; color: var(--ink); font-weight: 700; font-size: clamp(12px, 3.6vw, 17px); padding: 3px; word-break: break-word; hyphens: auto; line-height: 1.1; }
+.gg button { aspect-ratio: 1.15; border: 0; border-radius: 10px; background: #e6ece9; color: var(--ink); font-weight: 700; font-size: clamp(12px, 3.6vw, 17px); padding: 3px; overflow-wrap: anywhere; line-height: 1.1; }
+.gg button.l1 { font-size: clamp(11px, 2.95vw, 16px); }
+.gg button.l2 { font-size: clamp(10px, 2.6vw, 15px); }
+.gg button.l3 { font-size: clamp(9px, 2.3vw, 14px); }
 .gg button.sel { background: #3b4b45; color: #fff; }
 .gg .solved { grid-column: 1 / -1; border-radius: 10px; padding: 10px; text-align: center; color: var(--ink); min-height: 72px; display: grid; place-content: center; }
 .gg .solved b { display: block; font-size: 17px; text-transform: uppercase; }

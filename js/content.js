@@ -176,26 +176,50 @@ window.HUB = {
     },
 
     // GREEK PUZZLES. Type Greek normally, accents included: the games
-    // show it in Greek capitals and a word guess with a Greek answer
-    // automatically gets a Greek keyboard.
-    // Giving a bonus puzzle a "name" gives it its own button on the home
-    // screen. (To make one scored, move it up into the scored list and
+    // show it in Greek capitals, and a word guess with a Greek answer
+    // automatically gets a Greek keyboard and Greek word list.
+    //
+    // "group" puts puzzles together under one button on the home screen.
+    // Puzzles with the same group text share a button and are numbered
+    // in order. The first one's "blurb" is used as the button's subtitle.
+    // (To make one scored instead, move it up into the scored list and
     // give it an id.)
-    {
-      type: "wordguess",
-      name: "Greek Word Guess",
-      blurb: "Μάντεψε τη λέξη! Six tries, Greek keyboard.",
-      answer: "έλατο"
-    },
+
+    // Greek Word Guesses
+    { type: "wordguess", group: "Greek Word Guesses", blurb: "Μάντεψε τη λέξη! Greek keyboard.", answer: "έλατο" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "χιόνι" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "αστέρι" },
+
+    // Greek Four Groups
     {
       type: "groups",
-      name: "Greek Four Groups",
+      group: "Greek Four Groups",
       blurb: "Τέσσερις ομάδες των τεσσάρων.",
       groups: [
         { level: 1, name: "Γλυκά των γιορτών", words: ["μελομακάρονα", "κουραμπιέδες", "δίπλες", "βασιλόπιτα"] },
         { level: 2, name: "Χρώματα", words: ["κόκκινο", "πράσινο", "χρυσό", "άσπρο"] },
         { level: 3, name: "Χειμωνιάτικος καιρός", words: ["χιόνι", "βροχή", "αέρας", "κρύο"] },
         { level: 4, name: "Στο δέντρο", words: ["αστέρι", "μπάλα", "λαμπάκια", "γιρλάντα"] }
+      ]
+    },
+    {
+      type: "groups",
+      group: "Greek Four Groups",
+      groups: [
+        { level: 1, name: "Οικογένεια", words: ["μαμά", "μπαμπάς", "γιαγιά", "παππούς"] },
+        { level: 2, name: "Ζώα της φάρμας", words: ["αγελάδα", "πρόβατο", "κατσίκα", "κότα"] },
+        { level: 3, name: "Μέρες της εβδομάδας", words: ["Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη"] },
+        { level: 4, name: "Νησιά", words: ["Κρήτη", "Ρόδος", "Κέρκυρα", "Νάξος"] }
+      ]
+    },
+    {
+      type: "groups",
+      group: "Greek Four Groups",
+      groups: [
+        { level: 1, name: "Φαγητά", words: ["μουσακάς", "σουβλάκι", "παστίτσιο", "γεμιστά"] },
+        { level: 2, name: "Ποτά", words: ["ούζο", "τσίπουρο", "ρετσίνα", "καφές"] },
+        { level: 3, name: "Χοροί", words: ["συρτάκι", "καλαματιανός", "τσάμικο", "ζεϊμπέκικο"] },
+        { level: 4, name: "Θεοί του Ολύμπου", words: ["Δίας", "Ήρα", "Αθηνά", "Απόλλωνας"] }
       ]
     },
 

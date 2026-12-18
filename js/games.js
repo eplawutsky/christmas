@@ -229,7 +229,7 @@
         const shownLv = over ? G.map(x => x.level) : st.solved;
         const solvedHtml = shownLv.map(lv => { const x = G.find(y => y.level === lv); return `<div class="solved lv${lv}"><b>${esc(upper(x.name))}</b><span>${x.words.map(esc).join(", ")}</span></div>`; }).join("");
         const loose = st.order.filter(w => !shownLv.includes(lvOf(w)));
-        grid.innerHTML = solvedHtml + loose.map(w => `<button data-w="${esc(w)}" class="${sel.includes(w) ? "sel" : ""}">${esc(w)}</button>`).join("");
+        grid.innerHTML = solvedHtml + loose.map(w => `<button data-w="${esc(w)}" class="${sel.includes(w) ? "sel" : ""} ${w.length >= 12 ? "l3" : w.length >= 10 ? "l2" : w.length >= 8 ? "l1" : ""}">${esc(w)}</button>`).join("");
         $(".lives", el).innerHTML = over ? "" : `Mistakes left: ${Array.from({ length: maxM }, (_, i) => `<i class="${i < maxM - st.mistakes ? "" : "gone"}"></i>`).join("")}`;
         el.querySelector("[data-a=go]").disabled = over || sel.length !== 4;
         el.querySelectorAll("[data-a]").forEach(b => b.style.display = over ? "none" : "");
