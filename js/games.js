@@ -3,6 +3,9 @@
   const $ = (sel, el = document) => el.querySelector(sel);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = s => String(s || "").toUpperCase().replace(/[^A-Z]/g, "");
+  // Greek capitals are written without accents, which the 'el' locale handles.
+  const isGreek = s => /[\u0370-\u03FF\u1F00-\u1FFF]/.test(s);
+  const upper = s => { s = String(s).trim(); return isGreek(s) ? s.toLocaleUpperCase("el").normalize("NFD").replace(/[\u0301\u0342]/g, "").normalize("NFC") : s.toUpperCase(); };
 
   /* ---------- shared on-screen keyboard ---------- */
   function keyboard(el, onKey, extra) {
@@ -196,7 +199,7 @@
     color: "#fdf3dc",
     how: "Pick four words that share something, then press Submit. Watch out for words that seem to fit more than one group.",
     render(el, g, ctx) {
-      const G = g.groups.map(x => ({ level: x.level, name: x.name, words: x.words.map(w => String(w).toUpperCase().trim()) })).sort((a, b) => a.level - b.level);
+      const G = g.groups.map(x => ({ level: x.level, name: x.name, words: x.words.map(upper) })).sort((a, b) => a.level - b.level);
       const maxM = g.mistakes || 4;
       const st = ctx.state || { solved: [], mistakes: 0, guesses: [], order: Gen.shuffle(G.flatMap(x => x.words), Math.random) };
       let sel = [], over = !!ctx.result;
@@ -206,7 +209,7 @@
       const grid = $(".gg", el), msg = $(".msg", el);
       function draw() {
         const shownLv = over ? G.map(x => x.level) : st.solved;
-        const solvedHtml = shownLv.map(lv => { const x = G.find(y => y.level === lv); return `<div class="solved lv${lv}"><b>${esc(x.name)}</b><span>${x.words.map(esc).join(", ")}</span></div>`; }).join("");
+        const solvedHtml = shownLv.map(lv => { const x = G.find(y => y.level === lv); return `<div class="solved lv${lv}"><b>${esc(upper(x.name))}</b><span>${x.words.map(esc).join(", ")}</span></div>`; }).join("");
         const loose = st.order.filter(w => !shownLv.includes(lvOf(w)));
         grid.innerHTML = solvedHtml + loose.map(w => `<button data-w="${esc(w)}" class="${sel.includes(w) ? "sel" : ""}">${esc(w)}</button>`).join("");
         $(".lives", el).innerHTML = over ? "" : `Mistakes left: ${Array.from({ length: maxM }, (_, i) => `<i class="${i < maxM - st.mistakes ? "" : "gone"}"></i>`).join("")}`;
@@ -246,7 +249,7 @@
     check(g) {
       const p = [], all = [];
       if (!g.groups || g.groups.length !== 4) p.push("There should be exactly four groups.");
-      (g.groups || []).forEach((x, i) => { if (!x.words || x.words.length !== 4) p.push(`Group "${x.name}" needs exactly four words.`); (x.words || []).forEach(w => all.push(String(w).toUpperCase().trim())); });
+      (g.groups || []).forEach((x, i) => { if (!x.words || x.words.length !== 4) p.push(`Group "${x.name}" needs exactly four words.`); (x.words || []).forEach(w => all.push(upper(w))); });
       const dup = all.filter((w, i) => all.indexOf(w) !== i);
       if (dup.length) p.push(`These words appear twice: ${dup.join(", ")}.`);
       const lv = (g.groups || []).map(x => x.level).sort().join("");
