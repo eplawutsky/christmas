@@ -66,18 +66,26 @@
   function reset() { cleanups.forEach(f => f()); cleanups = []; keyHandler = null; clearInterval(tick); document.body.classList.remove("tv"); }
 
   function nameCard(again) {
+    const known = ls.get("players") || (me() ? [me()] : []);
     app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
       <form class="card" id="nf"><h2>${again ? "Who's playing?" : "Welcome!"}</h2>
       <p>Type your first name so your scores land in the right place.</p>
-      <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="Your name" value="${esc(me())}">
+      ${known.length ? `<p class="note">Played on this ${/iPad|Tablet/i.test(navigator.userAgent) ? "tablet" : "device"} before? Tap your name:</p><div class="chips">${known.map(n => `<button type="button" class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><p class="note">Or type a new name:</p>` : ""}
+      <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="Your name" value="${again ? "" : esc(me())}">
       <div class="row" style="margin-top:14px"><button class="btn" type="submit">Let's play</button></div></form>`;
     const f = document.getElementById("nf");
     f.addEventListener("submit", e => {
       e.preventDefault();
       const v = document.getElementById("name").value.trim().replace(/\s+/g, " ");
       if (!v) return;
-      ls.set("name", v); location.hash = ""; route();
+      pick(v);
     });
+    f.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => pick(b.dataset.n)));
+    function pick(v) {
+      const list = known.filter(n => n.toLowerCase() !== v.toLowerCase());
+      ls.set("players", [v, ...list].slice(0, 20));
+      ls.set("name", v); location.hash = ""; route();
+    }
   }
 
   function iconFor(g) { const G = GAMES[g.type]; return `<div class="ic" style="background:${G.color}">${G.icon}</div>`; }
