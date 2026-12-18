@@ -179,6 +179,11 @@ window.HUB = {
       ]
     },
 
+    // Extra theme searches (letters must total 48)
+    { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
+    { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
+    { type: "search", clue: "Pass the plates", spanner: "CRANBERRY", words: ["TURKEY", "GRAVY", "STUFFING", "CARROTS", "PUDDING", "TRIFLE"], seed: 1 },
+
     // GREEK PUZZLES. Type Greek normally, accents included: the games
     // show it in Greek capitals, and a word guess with a Greek answer
     // automatically gets a Greek keyboard and Greek word list.
@@ -225,11 +230,7 @@ window.HUB = {
         { level: 3, name: "Χοροί", words: ["συρτάκι", "καλαματιανός", "τσάμικο", "ζεϊμπέκικο"] },
         { level: 4, name: "Θεοί του Ολύμπου", words: ["Δίας", "Ήρα", "Αθηνά", "Απόλλωνας"] }
       ]
-    },
+    }
 
-    // Extra theme searches (letters must total 48)
-    { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
-    { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
-    { type: "search", clue: "Pass the plates", spanner: "CRANBERRY", words: ["TURKEY", "GRAVY", "STUFFING", "CARROTS", "PUDDING", "TRIFLE"], seed: 1 }
   ]
 };

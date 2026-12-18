@@ -314,3 +314,9 @@ svg.cat.ear .earL { animation: ear .25s 3; }
 .foot .wipe p { margin: 6px 0 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .chip { border: 0; border-radius: 999px; background: var(--cran); color: #fff; font-weight: 700; font-size: 17px; padding: 0 18px; min-height: 44px; }
+.flag { display: inline-flex; vertical-align: -3px; margin-left: 8px; height: 18px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.flag i { display: block; width: 3px; height: 18px; background-size: 27px 18px; animation: wave 1.4s ease-in-out infinite; }
+.flag i:first-child { border-radius: 1px 0 0 1px; }
+.flag i:last-child { border-radius: 0 1px 1px 0; }
+@keyframes wave { 0%, 100% { transform: translateY(-1.5px); filter: brightness(1.08); } 50% { transform: translateY(1.5px); filter: brightness(.88); } }
+@media (prefers-reduced-motion: reduce) { .flag i { animation: none; } }

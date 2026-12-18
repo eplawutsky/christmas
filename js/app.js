@@ -90,13 +90,18 @@
 
   function iconFor(g) { const G = GAMES[g.type]; return `<div class="ic" style="background:${G.color}">${G.icon}</div>`; }
 
+  // A small waving Greek flag: the flag is cut into vertical slices that bob in turn.
+  const GR_SVG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 18"><rect width="27" height="18" fill="#0D5EAF"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#fff" stroke-width="2"/><rect width="10" height="10" fill="#0D5EAF"/><path d="M0 5h10M5 0v10" stroke="#fff" stroke-width="2"/></svg>');
+  const GR_FLAG = `<span class="flag" role="img" aria-label="Greek">${Array.from({ length: 9 }, (_, i) => `<i style="background-image:url('${GR_SVG}');background-position:${-i * 3}px 0;animation-delay:${-i * 0.12}s"></i>`).join("")}</span>`;
+  const isGreekPuzzle = g => /[\u0370-\u03ff\u1f00-\u1fff]/.test(JSON.stringify(g.answer || g.groups || g.words || ""));
+
   function gameButton(g, label) {
     const p = ls.get(pkey(g.id)), res = p && p.result;
     let status;
     if (label) status = `<span class="st ${label.done ? "done" : "play"}">${esc(label.text)}</span>`;
     else if (res) status = g.scored ? `<span class="st done">${res.points} pts</span>` : `<span class="st done">${res.solved ? "Solved ✓" : "Done"}</span>`;
     else status = `<span class="st play">${p ? "Resume" : "Play"}</span>`;
-    return `<div class="ic" style="background:${GAMES[g.type].color}">${GAMES[g.type].icon}</div><div><strong>${esc(g.name)}</strong><span class="bl">${esc(g.blurb || "")}</span></div>${status}`;
+    return `<div class="ic" style="background:${GAMES[g.type].color}">${GAMES[g.type].icon}</div><div><strong>${esc(g.name)}${(g.greek ?? isGreekPuzzle(g)) ? GR_FLAG : ""}</strong><span class="bl">${esc(g.blurb || "")}</span></div>${status}`;
   }
   const solvedCount = list => list.filter(g => { const p = ls.get(pkey(g.id)); return p && p.result && p.result.solved; }).length;
 
@@ -110,8 +115,8 @@
     const bonusHtml = SHELVES.map(key => {
       const list = shelf(key), f = list[0], blurb = list.find(x => x.blurb)?.blurb || TYPE_BLURB[f.type];
       if (f.endless) return `<button class="game" data-go="play-${esc(f.id)}">${gameButton({ ...f, blurb }, { text: "Play" })}</button>`;
-      if (list.length === 1) return `<button class="game" data-go="play-${esc(f.id)}">${gameButton({ ...f, name: f.group || (key.startsWith("own-") ? f.name : TYPE_NAMES[f.type]), blurb })}</button>`;
-      return `<button class="game" data-go="more-${esc(key)}">${gameButton({ type: f.type, id: "", name: shelfTitle(key), blurb }, { text: `${solvedCount(list)} of ${list.length}`, done: false })}</button>`;
+      if (list.length === 1) return `<button class="game" data-go="play-${esc(f.id)}">${gameButton({ ...f, name: f.group || (key.startsWith("own-") ? f.name : TYPE_NAMES[f.type]), blurb, greek: isGreekPuzzle(f) })}</button>`;
+      return `<button class="game" data-go="more-${esc(key)}">${gameButton({ type: f.type, id: "", name: shelfTitle(key), blurb, greek: list.some(isGreekPuzzle) }, { text: `${solvedCount(list)} of ${list.length}`, done: false })}</button>`;
     }).join("");
     app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="linkbtn" id="chg">Not you?</button></div>
@@ -136,7 +141,7 @@
     if (!me()) return nameCard();
     const list = shelf(key);
     if (!list.length) { location.hash = ""; return; }
-    app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(shelfTitle(key))}</h2></div>
+    app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(shelfTitle(key))}${list.some(isGreekPuzzle) ? GR_FLAG : ""}</h2></div>
       <p class="how">Just for fun: no scores, and you can replay any of them.</p>
       <div class="tiles">${list.map(g => { const p = ls.get(pkey(g.id)), r = p && p.result; return `<button data-go="play-${esc(g.id)}" class="${r ? (r.solved ? "won" : "lost") : p ? "going" : ""}"><b>${g.num}</b><span>${r ? (r.solved ? "Solved" : "Tried") : p ? "Started" : "New"}</span></button>`; }).join("")}</div>`;
     document.getElementById("bk").addEventListener("click", () => { location.hash = ""; });
