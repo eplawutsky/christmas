@@ -51,8 +51,9 @@ window.HUB = {
 
     // ---------------------------------------------------------
     // WORD GUESS: guess the hidden word in six tries.
-    //   answer: 4 to 7 letters. Any letters are accepted as
-    //   guesses (no dictionary check).
+    //   answer: 4 to 7 letters. Guesses must be real words
+    //   (checked against the lists in the words folder); your
+    //   answer is always accepted.
     // ---------------------------------------------------------
     {
       id: "word-2026",
