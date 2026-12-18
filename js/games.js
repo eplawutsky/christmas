@@ -388,6 +388,36 @@
   const catsCache = {};
   const buildC = g => catsCache[g.size + "|" + g.seed] || (catsCache[g.size + "|" + g.seed] = Gen.buildCats(g.size || 7, g.seed || 1));
   const REG = ["#f6c6c6", "#fbe0a6", "#c9e8c1", "#bfe1f0", "#d9cdf3", "#f7d2e6", "#d8e6b5", "#f3d4b8", "#c5d4f2", "#e3e3e3"];
+
+  /* Five cat looks. Parts are grouped so CSS can animate them (tail, head, ears, eyes, paw, ornament, hat). */
+  const FUR = [
+    { fur: "#3a3330", ear: "#5a4f4a", eye: "#f2b84b", belly: "#4a423e" },                    // black
+    { fur: "#e08a3c", ear: "#f3b07a", eye: "#6cbf84", belly: "#f7d2a8", stripe: "#b8642a" },  // ginger tabby
+    { fur: "#8a8f99", ear: "#c7a3aa", eye: "#f2e04b", belly: "#c9ccd3", stripe: "#6c717b" },  // grey tabby
+    { fur: "#f7f4ee", ear: "#f2b9c2", eye: "#6aa9e9", belly: "#ffffff", line: "#a7a29a" },    // white
+    { fur: "#f7f4ee", ear: "#f2b9c2", eye: "#7ab55c", belly: "#ffffff", line: "#a7a29a", patch: ["#e08a3c", "#3a3330"] } // calico
+  ];
+  function catSVG(v) {
+    const f = FUR[v % FUR.length], ln = f.line ? ` stroke="${f.line}" stroke-width=".8"` : "";
+    const patch = f.patch ? `<path d="M12 24c2-3 6-3 7 0-2 2-5 2-7 0z" fill="${f.patch[0]}"/><path d="M23 29c2-2 5-1 6 2-3 1-5 0-6-2z" fill="${f.patch[1]}"/><path d="M13.5 9.5c1.5-2.5 4.5-2.8 5.5-1-1.5 2-3.8 2.4-5.5 1z" fill="${f.patch[0]}"/>` : "";
+    const patchHead = f.patch ? `<path d="M22 8c2-1 4 0 5 2-2 1-4 0-5-2z" fill="${f.patch[1]}"/>` : "";
+    return `<svg class="cat" viewBox="-2 -6 44 46" aria-label="cat">
+      <g class="orn"><path d="M34 -6v9" stroke="#c9a227" stroke-width=".7"/><circle cx="34" cy="6" r="3.4" fill="#b3122e"/><rect x="32.8" y="2" width="2.4" height="1.6" fill="#f2b84b"/><path d="M31.4 6.6c1.6 1 3.6 1 5.2 0" stroke="#fff" stroke-width=".6" fill="none" opacity=".7"/></g>
+      <g class="tail"><path d="M31 34c5 0 6-5 3.5-8.5" stroke="${f.fur}" stroke-width="3.2" fill="none" stroke-linecap="round"/>${f.line ? `<path d="M31 34c5 0 6-5 3.5-8.5" stroke="${f.line}" stroke-width=".6" fill="none" opacity=".5"/>` : ""}</g>
+      <g class="body"><path d="M8 35c0-9 4-15 12-15s12 6 12 15z" fill="${f.fur}"${ln}/><path d="M15 35c0-6 2-10 5-10s5 4 5 10z" fill="${f.belly}"/>${patch}${f.stripe ? `<path d="M11.5 27l3 1M11 30.5l3 .6M28.5 27l-3 1M29 30.5l-3 .6" stroke="${f.stripe}" stroke-width="1.1" stroke-linecap="round"/>` : ""}</g>
+      <g class="paw"><ellipse cx="24.5" cy="34" rx="3" ry="2" fill="${f.belly}"${ln}/></g>
+      <g class="paw2"><ellipse cx="15.5" cy="34" rx="3" ry="2" fill="${f.belly}"${ln}/></g>
+      <g class="head">
+        <g class="earL"><path d="M11.5 11 12 2.5l6 5.5z" fill="${f.fur}"${ln}/><path d="M13 9.5l.3-4.3 2.9 2.7z" fill="${f.ear}"/></g>
+        <g class="earR"><path d="M28.5 11 28 2.5l-6 5.5z" fill="${f.fur}"${ln}/><path d="M27 9.5l-.3-4.3-2.9 2.7z" fill="${f.ear}"/></g>
+        <circle cx="20" cy="15" r="9" fill="${f.fur}"${ln}/>${patchHead}${f.stripe ? `<path d="M17 8.2l.6 2.4M20 7.5v2.6M23 8.2l-.6 2.4" stroke="${f.stripe}" stroke-width="1.1" stroke-linecap="round"/>` : ""}
+        <g class="eyes"><ellipse cx="16.6" cy="14.5" rx="1.8" ry="2.3" fill="${f.eye}"/><ellipse cx="23.4" cy="14.5" rx="1.8" ry="2.3" fill="${f.eye}"/><ellipse cx="16.8" cy="14.7" rx=".6" ry="1.5" fill="#1a1a1a"/><ellipse cx="23.6" cy="14.7" rx=".6" ry="1.5" fill="#1a1a1a"/></g>
+        <path d="M19 18h2l-1 1.3z" fill="#e07a8a"/><path d="M20 19.3v.8M20 20.1c-.8.8-1.8.6-2.2.1M20 20.1c.8.8 1.8.6 2.2.1" stroke="${f.line || "#1a1a1a"}" stroke-width=".5" fill="none" opacity=".6"/>
+        <path d="M13 18.5l-5-.8M13 19.6l-4.8.8M27 18.5l5-.8M27 19.6l4.8.8" stroke="${f.line || "#d8d0c8"}" stroke-width=".4" opacity=".8"/>
+        <g class="hat"><path d="M11 9.5C12 3 18 0 25 -1.5l6 3.6-3 .7C26.5 3 27 6 28 8.5z" fill="#c8102e"/><rect x="10.2" y="7.2" width="18.6" height="3.3" rx="1.6" fill="#fff"/><circle cx="31.2" cy="2.6" r="2.1" fill="#fff"/></g>
+      </g>
+    </svg>`;
+  }
   const CAT = `<svg viewBox="0 0 40 40" aria-label="cat"><path d="M8 34c0-9 4-15 12-15s12 6 12 15z" fill="#3a3330"/><circle cx="20" cy="15" r="9" fill="#3a3330"/><path d="M11.5 11 12 2.5l6 5.5zM28.5 11 28 2.5l-6 5.5z" fill="#3a3330"/><ellipse cx="16.6" cy="14.5" rx="1.7" ry="2.2" fill="#f2b84b"/><ellipse cx="23.4" cy="14.5" rx="1.7" ry="2.2" fill="#f2b84b"/><path d="M19 18h2l-1 1.3z" fill="#e07a8a"/><path d="M32 33c4 0 5-4 3-7" stroke="#3a3330" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
   const cats = {
     icon: `<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#c9e8c1"/><rect x="20" y="2" width="18" height="18" rx="2" fill="#fbe0a6"/><g transform="translate(5 18) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g><g transform="translate(20 2) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g></svg>`,
@@ -408,6 +438,31 @@
       const btns = el.querySelectorAll(".cg button"), msg = $(".msg", el);
       st.hints = st.hints || 0;
       let hint = null; // { k, text }
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function sparkle(b) {
+        if (calm) return;
+        const box = document.createElement("span"); box.className = "burst";
+        box.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45 + Math.random() * 20}deg;--d:${26 + Math.random() * 14}px">${["★", "❄", "✦", "★"][i % 4]}</i>`).join("");
+        b.appendChild(box); setTimeout(() => box.remove(), 900);
+      }
+      function snow() {
+        if (calm) return;
+        const grid = $(".cg", el), layer = document.createElement("div"); layer.className = "snowfall";
+        layer.innerHTML = Array.from({ length: 36 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.6}s;font-size:${10 + Math.random() * 14}px">${Math.random() < .7 ? "❄" : "★"}</i>`).join("");
+        grid.parentNode.style.position = "relative"; grid.parentNode.appendChild(layer);
+        setTimeout(() => layer.remove(), 4500);
+      }
+      // Now and then, a random cat does something cat-like.
+      const MOVES = ["blink", "look", "turn", "swipe", "bat", "hop", "stretch", "ear", "bat", "swipe"];
+      const idle = setInterval(() => {
+        if (calm || document.hidden) return;
+        const cats = [...el.querySelectorAll(".cg svg.cat")].filter(c => !c.dataset.busy);
+        if (!cats.length) return;
+        const c = cats[Math.floor(Math.random() * cats.length)], m = MOVES[Math.floor(Math.random() * MOVES.length)];
+        c.dataset.busy = 1; c.classList.add(m);
+        setTimeout(() => { c.classList.remove(m); delete c.dataset.busy; }, 1700);
+      }, 1100);
+      ctx.cleanup(() => clearInterval(idle));
       function getHint() {
         const sol = k => C.cats[Math.floor(k / n)] === k % n;
         const wrongCat = st.m.findIndex((v, k) => v === 2 && !sol(k));
@@ -438,7 +493,8 @@
         btns.forEach((b, k) => {
           if (clueMap.has(k)) return;
           const v = over ? (C.cats[Math.floor(k / n)] === k % n ? 2 : st.m[k] === 1 ? 1 : 0) : st.m[k];
-          b.innerHTML = v === 2 ? CAT : v === 1 ? `<span class="x">✕</span>` : "";
+          if (b.dataset.v !== String(v)) { b.dataset.v = v; b.innerHTML = v === 2 ? catSVG((Math.floor(k / n) * 3 + (g.seed || 0)) % 5) : v === 1 ? `<span class="x">✕</span>` : ""; }
+          b.classList.toggle("ok", v === 2 && C.cats[Math.floor(k / n)] === k % n);
           b.classList.toggle("bad", !over && bad.has(k));
           b.classList.toggle("hintc", !over && !!hint && hint.k === k);
         });
@@ -453,8 +509,9 @@
           st.m[k] = (st.m[k] + 1) % 3; ctx.save(st);
           if (hint && (hint.k !== k || st.m[k] === 2 || st.m[k] === 0)) hint = null;
           draw();
+          if (st.m[k] === 2 && C.cats[Math.floor(k / n)] === k % n) sparkle(b);
           const ok = C.cats.every((x, y) => st.m[y * n + x] === 2) && st.m.filter(v => v === 2).length === n;
-          if (ok) { over = true; draw(); const s = ctx.elapsed(); ctx.finish({ points: Math.max(20, 60 - Math.floor(s / 15)), solved: true, detail: ctx.fmt(s) + (st.hints ? `, ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""), share: `All ${n} cats found in ${ctx.fmt(s)}${st.hints ? ` with ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""} 🐈` }); }
+          if (ok) { over = true; draw(); snow(); const s = ctx.elapsed(); ctx.finish({ points: Math.max(20, 60 - Math.floor(s / 15)), solved: true, detail: ctx.fmt(s) + (st.hints ? `, ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""), share: `All ${n} cats found in ${ctx.fmt(s)}${st.hints ? ` with ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""} 🐈` }); }
           return;
         }
         const a = e.target.closest("[data-a]"); if (!a) return;
