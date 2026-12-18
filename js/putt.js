@@ -217,7 +217,7 @@
         if (over) return;
         over = true; const tot = total(), d = tot - parTotal;
         const share = [0, 9].map(a => st.scores.slice(a, a + 9).map((v, i) => v === 1 ? "⭐" : v < HOLES[a + i].par ? "🐦" : v === HOLES[a + i].par ? "⛳" : "🎄").join("")).join("\n");
-        ctx.finish({ points: g.scored ? Math.max(10, Math.min(60, 60 - 2 * d)) : 0, solved: true, detail: `${tot} strokes on a par-${parTotal} course (${diffTxt(d)})`, share: `${share}\n${tot} (${diffTxt(d)})` });
+        ctx.finish({ points: g.scored ? Math.max(10, Math.min(60, 60 - 2 * d)) : 0, solved: true, strokes: tot, detail: `${tot} strokes on a par-${parTotal} course (${diffTxt(d)})`, share: `${share}\n${tot} (${diffTxt(d)})` });
       }
 
       function frame(now) {

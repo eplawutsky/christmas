@@ -99,6 +99,7 @@
     const p = ls.get(pkey(g.id)), res = p && p.result;
     let status;
     if (label) status = `<span class="st ${label.done ? "done" : "play"}">${esc(label.text)}</span>`;
+    else if (res && g.type === "putt" && !g.scored) status = `<span class="st play">Play again</span>`;
     else if (res) status = g.scored ? `<span class="st done">${res.points} pts</span>` : `<span class="st done">${res.solved ? "Solved ✓" : "Done"}</span>`;
     else status = `<span class="st play">${p ? "Resume" : "Play"}</span>`;
     return `<div class="ic" style="background:${GAMES[g.type].color}">${GAMES[g.type].icon}</div><div><strong>${esc(g.name)}${(g.greek ?? isGreekPuzzle(g)) ? GR_FLAG : ""}</strong><span class="bl">${esc(g.blurb || "")}</span></div>${status}`;
@@ -173,7 +174,9 @@
     const base = ALL.find(x => x.id === id), G = base && GAMES[base.type];
     if (!G) { location.hash = ""; return; }
     const key = pkey(base.id);
-    const rec = ls.get(key) || { acc: 0, state: null, result: null };
+    let rec = ls.get(key) || { acc: 0, state: null, result: null };
+    // Mini putt can be played over and over: opening a finished round starts a new one.
+    if (base.type === "putt" && !base.scored && rec.result) rec = { acc: 0, state: null, result: null, best: rec.best };
     if (base.endless && !rec.seed) { rec.seed = 1 + Math.floor(Math.random() * 1e9); rec.size = rec.size || base.size || 7; }
     const g = base.endless ? { ...base, seed: rec.seed, size: rec.size } : base;
     const back = g.scored || g.endless || shelf(g.key).length < 2 ? "" : "more-" + g.key;
@@ -186,7 +189,7 @@
       ${g.endless ? `<div class="modes" id="sz">${[6, 7, 8].map(n => `<button data-n="${n}" class="${n === g.size ? "on" : ""}">${n}×${n}</button>`).join("")}</div>` : ""}
       <p class="how">${esc(G.how)}</p><div id="gm"></div><div id="res"></div>`;
     document.getElementById("bk").addEventListener("click", () => { location.hash = back; });
-    const fresh = size => { reset(); ls.set(key, { acc: 0, state: null, result: null, size: size || rec.size }); route(); };
+    const fresh = size => { reset(); ls.set(key, { acc: 0, state: null, result: null, size: size || rec.size, best: rec.best }); route(); };
     const sz = document.getElementById("sz");
     if (sz) sz.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) fresh(+b.dataset.n); });
     const tm = document.getElementById("tm");
@@ -201,7 +204,9 @@
       cleanup(f) { cleanups.push(f); },
       finish(r) {
         if (rec.result) return;
-        r.seconds = elapsed(); rec.result = r; ls.set(key, rec); clearInterval(tick);
+        r.seconds = elapsed();
+        if (g.type === "putt" && r.strokes) { const prev = rec.best; rec.best = prev ? Math.min(prev, r.strokes) : r.strokes; r.best = prev && r.strokes < prev ? `New personal best! (was ${prev})` : prev ? `Your best round: ${rec.best} strokes` : ""; }
+        rec.result = r; ls.set(key, rec); clearInterval(tick);
         if (tm) tm.textContent = fmt(r.seconds);
         document.getElementById("gm").classList.add("finished");
         showResult(g, r, true, fresh);
@@ -226,11 +231,11 @@
       <p class="note" id="sync">${H.scoresUrl ? (isNew ? "Saving score…" : "") : ""}</p>
       <div class="row" style="justify-content:center"><button class="btn" id="nx">Back to puzzles</button></div></div>`
       : `<div class="card result">
-      <h2>${r.solved ? "Solved!" : "Nice try!"}</h2>
-      <p>${esc(r.detail || "")}${r.reveal ? `<br>${esc(r.reveal)}` : ""}</p>${share}
+      <h2>${g.type === "putt" ? "Round complete!" : r.solved ? "Solved!" : "Nice try!"}</h2>
+      <p>${esc(r.detail || "")}${r.best ? `<br>${esc(r.best)}` : ""}${r.reveal ? `<br>${esc(r.reveal)}` : ""}</p>${share}
       <p class="note">Just for fun, so this one isn't scored.</p>
       <div class="row" style="justify-content:center">
-        ${g.endless ? `<button class="btn" id="again">New board</button>` : `${next ? `<button class="btn" id="nextp">Next puzzle</button>` : ""}<button class="btn alt" id="again">Play again</button>`}
+        ${g.endless || g.type === "putt" ? `<button class="btn" id="again">${g.type === "putt" ? "Play another round" : "New board"}</button>` : `${next ? `<button class="btn" id="nextp">Next puzzle</button>` : ""}<button class="btn alt" id="again">Play again</button>`}
         <button class="btn alt" id="nx">Back</button></div></div>`;
     document.getElementById("nx").addEventListener("click", () => location.hash = g.scored || g.endless || sib.length < 2 ? "" : "more-" + g.key);
     const ag = document.getElementById("again"); if (ag) ag.addEventListener("click", () => fresh());
