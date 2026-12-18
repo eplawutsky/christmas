@@ -371,14 +371,13 @@
   const cats = {
     icon: `<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#c9e8c1"/><rect x="20" y="2" width="18" height="18" rx="2" fill="#fbe0a6"/><g transform="translate(5 18) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g><g transform="translate(20 2) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g></svg>`,
     color: "#f2f9ee",
-    how: "Put one cat in every row, every column and every coloured patch. Cats never touch each other, not even corner to corner. A circled number shows how many cats touch that square, diagonals included (the circled square itself is always empty). Use X to mark squares you know are empty.",
+    how: "Put one cat in every row, every column and every coloured patch. Cats never touch each other, not even corner to corner. A circled number shows how many cats touch that square, diagonals included (the circled square itself is always empty). Tap a square once for ✕ (no cat), twice for a cat, and a third time to clear it.",
     timed: true,
     render(el, g, ctx) {
       const C = buildC(g), n = C.n, clueMap = new Map(C.clues);
       const st = ctx.state || { m: Array(n * n).fill(0) };
-      let mode = 2, over = !!ctx.result;
-      el.innerHTML = `<div class="modes over-hide"><button data-mode="2" class="on">${CAT.replace("<svg", '<svg width="22" height="22" style="vertical-align:-5px"')} Place cat</button><button data-mode="1">✕ Mark empty</button></div>
-        <div class="cg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({ length: n * n }, (_, k) => {
+      let over = !!ctx.result;
+      el.innerHTML = `<div class="cg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({ length: n * n }, (_, k) => {
           const y = Math.floor(k / n), x = k % n, r = C.regions[k];
           const cls = [clueMap.has(k) ? "clue" : "", y > 0 && C.regions[k - n] !== r ? "bt" : "", x > 0 && C.regions[k - 1] !== r ? "bl" : ""].join(" ");
           return `<button data-k="${k}" class="${cls}" style="background-color:${REG[r % REG.length]}" aria-label="row ${y + 1} column ${x + 1}">${clueMap.has(k) ? `<b>${clueMap.get(k)}</b>` : ""}</button>`;
@@ -407,12 +406,10 @@
       }
       el.addEventListener("click", e => {
         if (over) return;
-        const md = e.target.closest("[data-mode]");
-        if (md) { mode = +md.dataset.mode; el.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b === md)); return; }
         const b = e.target.closest(".cg button");
         if (b) {
           const k = +b.dataset.k; if (clueMap.has(k)) return;
-          st.m[k] = st.m[k] === mode ? 0 : mode; ctx.save(st); draw();
+          st.m[k] = (st.m[k] + 1) % 3; ctx.save(st); draw();
           const ok = C.cats.every((x, y) => st.m[y * n + x] === 2) && st.m.filter(v => v === 2).length === n;
           if (ok) { over = true; draw(); const s = ctx.elapsed(); ctx.finish({ points: Math.max(20, 60 - Math.floor(s / 15)), solved: true, detail: ctx.fmt(s), share: `All ${n} cats found in ${ctx.fmt(s)} 🐈` }); }
           return;
