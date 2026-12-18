@@ -371,7 +371,7 @@
   const cats = {
     icon: `<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#c9e8c1"/><rect x="20" y="2" width="18" height="18" rx="2" fill="#fbe0a6"/><g transform="translate(5 18) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g><g transform="translate(20 2) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g></svg>`,
     color: "#f2f9ee",
-    how: "Put one cat in every row, every column and every coloured patch. Cats never touch each other, not even corner to corner. A number shows how many cats are in the squares around it. Use X to mark squares you know are empty.",
+    how: "Put one cat in every row, every column and every coloured patch. Cats never touch each other, not even corner to corner. A circled number shows how many cats touch that square, diagonals included (the circled square itself is always empty). Use X to mark squares you know are empty.",
     timed: true,
     render(el, g, ctx) {
       const C = buildC(g), n = C.n, clueMap = new Map(C.clues);

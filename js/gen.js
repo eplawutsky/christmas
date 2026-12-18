@@ -206,23 +206,97 @@
       }
       go(0); return sols;
     }
-    let best = null;
-    for (let attempt = 0; attempt < 24; attempt++) {
+    // Human-style solver: returns true if the board can be finished step by step, no guessing.
+    function logicSolve(reg, clues) {
+      const N = n * n, v = new Int8Array(N); // 0 unknown, 1 empty, 2 cat
+      for (const [k] of clues) v[k] = 1;
+      const units = [];
+      for (let i = 0; i < n; i++) { units.push([...Array(n).keys()].map(x => i * n + x)); units.push([...Array(n).keys()].map(y => y * n + i)); }
+      for (let g = 0; g < n; g++) units.push([...Array(N).keys()].filter(k => reg[k] === g));
+      const nb = k => { const y = Math.floor(k / n), x = k % n, o = []; for (const [dy, dx] of DIRS8) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < n && xx >= 0 && xx < n) o.push(yy * n + xx); } return o; };
+      const sees = k => { const y = Math.floor(k / n), x = k % n, s = new Set(nb(k)); for (let i = 0; i < n; i++) { s.add(y * n + i); s.add(i * n + x); } for (let j = 0; j < N; j++) if (reg[j] === reg[k]) s.add(j); s.delete(k); return s; };
+      const SEES = [...Array(N).keys()].map(sees), NB = [...Array(N).keys()].map(nb);
+      function place(k) { v[k] = 2; for (const j of SEES[k]) if (v[j] === 0) v[j] = 1; }
+      const rowsOf = cells => new Set(cells.map(k => Math.floor(k / n))), colsOf = cells => new Set(cells.map(k => k % n));
+      function subsets(arr, size, f, start = 0, cur = []) { if (cur.length === size) return f(cur); for (let i = start; i < arr.length; i++) { cur.push(arr[i]); if (subsets(arr, size, f, i + 1, cur)) return true; cur.pop(); } return false; }
+      for (let guard = 0; guard < 500; guard++) {
+        let changed = false;
+        // singles
+        for (const u of units) {
+          if (u.some(k => v[k] === 2)) continue;
+          const c = u.filter(k => v[k] === 0);
+          if (c.length === 0) return false;
+          if (c.length === 1) { place(c[0]); changed = true; }
+        }
+        // number clues
+        for (const [k, val] of clues) {
+          const cats = NB[k].filter(j => v[j] === 2).length, unk = NB[k].filter(j => v[j] === 0);
+          if (unk.length && cats === val) { unk.forEach(j => v[j] = 1); changed = true; }
+          else if (unk.length && cats + unk.length === val) { unk.forEach(place); changed = true; }
+        }
+        if (changed) continue;
+        // pigeonhole: k open regions confined to k rows/cols (and the reverse)
+        // units of ONE kind are disjoint, so k of them need k different rows/cols/patches
+        const kinds = [units.filter((_, i) => i < 2 * n && i % 2 === 0), units.filter((_, i) => i < 2 * n && i % 2 === 1), units.slice(2 * n)]
+          .map(list => list.filter(u => !u.some(k => v[k] === 2)).map(u => u.filter(k => v[k] === 0)));
+        for (let size = 1; size <= 3 && !changed; size++) for (const regs of kinds) {
+          if (changed) break;
+          subsets(regs, size, set => {
+            const cells = set.flat();
+            for (const [axis, f] of [[0, rowsOf], [1, colsOf]]) {
+              const ls = f(cells); if (ls.size !== size) continue;
+              const inSet = new Set(cells);
+              for (let k = 0; k < N; k++) if (v[k] === 0 && !inSet.has(k) && ls.has(axis ? k % n : Math.floor(k / n))) { v[k] = 1; changed = true; }
+              // regions confined
+              const rg = new Set(cells.map(k => reg[k]));
+              if (rg.size === size) for (let k = 0; k < N; k++) if (v[k] === 0 && !inSet.has(k) && rg.has(reg[k])) { v[k] = 1; changed = true; }
+            }
+            return changed;
+          });
+        }
+        if (changed) continue;
+        // a cat here would wipe out some row, column or patch, or overfill a number
+        for (let k = 0; k < N && !changed; k++) {
+          if (v[k] !== 0) continue;
+          const kill = new Set(SEES[k]); kill.add(k);
+          const bad = units.some(u => !u.some(j => v[j] === 2) && !u.includes(k) && u.every(j => v[j] !== 0 || kill.has(j)))
+            || clues.some(([c, val]) => NB[c].includes(k) && NB[c].filter(j => v[j] === 2).length + 1 > val)
+            || clues.some(([c, val]) => NB[c].filter(j => v[j] === 2 || j === k || (v[j] === 0 && !SEES[k].has(j))).length < val);
+          if (bad) { v[k] = 1; changed = true; }
+        }
+        if (!changed) break;
+      }
+      return v.filter(x => x === 2).length === n ? v : null;
+    }
+
+    let best = null, fallback = null;
+    for (let attempt = 0; attempt < 40; attempt++) {
       const cats = perm(), reg = regions(cats), clues = new Map();
       const countAt = k => { const y = Math.floor(k / n), x = k % n; let c = 0; for (const [dy, dx] of DIRS8) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < n && xx >= 0 && xx < n && cats[yy] === xx) c++; } return c; };
       let guard = 0;
       while (guard++ < 40) {
         const sols = solve(reg, clues, 2);
-        if (sols.length === 1) break;
+        if (sols.length === 1) {
+          if (logicSolve(reg, [...clues])) break;
+          // unique but needs guessing: reveal a number on a non-cat square to give a foothold
+          const free = [];
+          for (let k = 0; k < n * n; k++) if (!clues.has(k) && cats[Math.floor(k / n)] !== k % n) free.push(k);
+          const k = free[Math.floor(r() * free.length)];
+          clues.set(k, countAt(k));
+          continue;
+        }
         const other = sols.find(s => s.some((c, i) => c !== cats[i]));
         const cand = [];
         other.forEach((c, row) => { if (cats[row] !== c) cand.push(row * n + c); });
         const k = cand[Math.floor(r() * cand.length)];
         clues.set(k, countAt(k));
       }
+      if (!fallback || clues.size < fallback.clues.size) fallback = { cats, reg, clues };
+      if (!logicSolve(reg, [...clues])) continue;
       if (!best || clues.size < best.clues.size) best = { cats, reg, clues };
       if (clues.size <= 2) break;
     }
+    if (!best) best = fallback;
     // a couple of number squares for flavour even when not strictly needed
     while (best.clues.size < 2) {
       const k = Math.floor(r() * n * n), y = Math.floor(k / n);
@@ -230,7 +304,7 @@
       let c = 0; for (const [dy, dx] of DIRS8) { const yy = y + dy, xx = k % n + dx; if (yy >= 0 && yy < n && xx >= 0 && xx < n && best.cats[yy] === xx) c++; }
       best.clues.set(k, c);
     }
-    return { n, cats: best.cats, regions: best.reg, clues: [...best.clues] };
+    return { n, cats: best.cats, regions: best.reg, clues: [...best.clues], logical: logicSolve(best.reg, [...best.clues]) };
   }
 
   root.Gen = { rng, shuffle, buildSearch, buildCats };
