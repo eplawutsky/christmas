@@ -87,17 +87,25 @@
       const HOLES = P.HOLES, parTotal = HOLES.reduce((a, h) => a + h.par, 0);
       const st = ctx.state || { hole: 0, scores: [], strokes: 0, pos: null, cat: false };
       let over = !!ctx.result || st.hole >= HOLES.length;
-      el.innerHTML = `<div class="pt-hud"><div><b class="pt-h"></b><span class="pt-name"></span></div><div class="pt-s"></div></div>
-        <div class="pt-wrap"><canvas class="pt-c"></canvas><div class="pt-banner"></div></div>
-        <div class="msg pt-msg"></div>
-        <div class="row" style="justify-content:center"><button class="btn" data-a="next" hidden>Next hole ›</button></div>
-        <div class="card pt-card"></div>`;
-      const cv = $(".pt-c"), c2 = cv.getContext("2d"), wrap = $(".pt-wrap"), msg = $(".pt-msg"), banner = $(".pt-banner"), nextBtn = el.querySelector("[data-a=next]");
+      el.innerHTML = `<div class="pt-hud"><div><b class="pt-h"></b><span class="pt-name"></span></div><button class="pt-sc" data-a="card">Scorecard</button></div>
+        <div class="pt-s"></div>
+        <div class="pt-wrap"><canvas class="pt-c"></canvas><div class="pt-banner"></div><div class="msg pt-msg"></div></div>
+        <div class="pt-pop" hidden><div class="pt-box"><h2 class="pt-title"></h2><p class="pt-sub"></p><div class="pt-card"></div>
+          <div class="row" style="justify-content:center"><button class="btn" data-a="next">Next hole ›</button><button class="btn alt" data-a="close">Close</button></div></div></div>`;
+      const cv = $(".pt-c"), c2 = cv.getContext("2d"), wrap = $(".pt-wrap"), msg = $(".pt-msg"), banner = $(".pt-banner"), pop = $(".pt-pop"), nextBtn = el.querySelector("[data-a=next]"), closeBtn = el.querySelector("[data-a=close]");
+      let waiting = false; // a hole is finished and the pop-up's Next button moves on
+      function popup(title, sub, mode) {
+        $(".pt-title").textContent = title; $(".pt-sub").textContent = sub; card();
+        nextBtn.hidden = mode === "view"; closeBtn.hidden = mode !== "view";
+        nextBtn.textContent = mode === "end" ? "See my result" : `Hole ${st.hole + 1} ›`;
+        pop.hidden = false;
+      }
       function $(q) { return el.querySelector(q); }
       let hole, hi = 0, ball, bg, s = 4, dpr = Math.min(2, devicePixelRatio || 1), t = 0, last = 0, aim = null, raf = 0, cat = null, sinkFx = 0;
 
       function size() {
-        const w = Math.min(wrap.clientWidth, 440); s = w / P.W;
+        // fit the whole course on screen: limited by width and by the visible height
+        const w = Math.max(200, Math.min(wrap.clientWidth, 440, (innerHeight - 120) * P.W / P.H)); s = w / P.W;
         cv.style.width = w + "px"; cv.style.height = w * P.H / P.W + "px";
         cv.width = Math.round(w * dpr); cv.height = Math.round(w * P.H / P.W * dpr);
         bg = document.createElement("canvas"); bg.width = cv.width; bg.height = cv.height;
@@ -107,7 +115,7 @@
         hi = Math.min(st.hole, HOLES.length - 1); hole = HOLES[hi];
         ball = P.makeBall(hole, st.pos); if (over && st.hole >= HOLES.length) ball.sunk = true;
         size(); hud(); card();
-        nextBtn.hidden = true; msg.textContent = "";
+        waiting = false; pop.hidden = true; msg.textContent = "";
       }
       const total = () => st.scores.reduce((a, b) => a + b, 0);
       const parSoFar = () => HOLES.slice(0, st.scores.length).reduce((a, h) => a + h.par, 0);
@@ -119,7 +127,7 @@
       }
       function card() {
         const row = (a, b) => `<tr><th>Hole</th>${HOLES.slice(a, b).map((_, i) => `<td>${a + i + 1}</td>`).join("")}</tr><tr><th>Par</th>${HOLES.slice(a, b).map(h => `<td>${h.par}</td>`).join("")}</tr><tr><th>You</th>${HOLES.slice(a, b).map((h, i) => { const v = st.scores[a + i]; return `<td class="${v == null ? "" : v < h.par ? "under" : v > h.par ? "overp" : "par"}">${v ?? (a + i === st.hole ? "•" : "")}</td>`; }).join("")}</tr>`;
-        $(".pt-card").innerHTML = `<table class="pt-tab">${row(0, 9)}</table><table class="pt-tab">${row(9, 18)}</table><p class="note">Total: ${total()} strokes${st.scores.length ? ` (${diffTxt(total() - parSoFar())})` : ""} · Course par ${parTotal}</p>`;
+        $(".pt-card").innerHTML = `<table class="pt-tab">${row(0, 9)}</table><table class="pt-tab">${row(9, 18)}</table><p class="note">Total: ${total()} stroke${total() === 1 ? "" : "s"}${st.scores.length ? ` (${diffTxt(total() - parSoFar())})` : ""} · Course par ${parTotal}</p>`;
       }
       function save() { st.pos = ball && !ball.sunk ? [ball.x, ball.y] : null; ctx.save(st); }
 
@@ -200,12 +208,13 @@
         st.scores[st.hole] = n; st.strokes = 0; st.pos = null; st.cat = false;
         const label = n === 1 ? TXT[1] : d <= -2 ? TXT["-2"] : d === -1 ? TXT["-1"] : d === 0 ? TXT[0] : d === 1 ? "Bogey" : d === 2 ? TXT[2] : n >= MAXS ? "Picked up" : `${d} over par`;
         banner.textContent = label; banner.classList.add("on"); setTimeout(() => banner.classList.remove("on"), 1800);
-        st.hole++; ctx.save(st); card();
+        st.hole++; ctx.save(st); waiting = true;
         $(".pt-h").textContent = `Hole ${hi + 1} done`; $(".pt-name").textContent = ` · ${label}`; $(".pt-s").textContent = `Total ${diffTxt(total() - parSoFar())}`;
-        if (st.hole >= HOLES.length) return finish();
-        nextBtn.hidden = false; nextBtn.textContent = `Hole ${st.hole + 1} ›`;
+        const sub = `${hole.name}: ${n} stroke${n === 1 ? "" : "s"} on a par ${hole.par}. Running total ${diffTxt(total() - parSoFar())}.`;
+        setTimeout(() => popup(label || `${n} strokes`, sub, st.hole >= HOLES.length ? "end" : "next"), 1300);
       }
       function finish() {
+        if (over) return;
         over = true; const tot = total(), d = tot - parTotal;
         const share = [0, 9].map(a => st.scores.slice(a, a + 9).map((v, i) => v === 1 ? "⭐" : v < HOLES[a + i].par ? "🐦" : v === HOLES[a + i].par ? "⛳" : "🎄").join("")).join("\n");
         ctx.finish({ points: g.scored ? Math.max(10, Math.min(60, 60 - 2 * d)) : 0, solved: true, detail: `${tot} strokes on a par-${parTotal} course (${diffTxt(d)})`, share: `${share}\n${tot} (${diffTxt(d)})` });
@@ -238,7 +247,7 @@
       // drag back to aim
       const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / s, (e.clientY - b.top) / s]; };
       cv.addEventListener("pointerdown", e => {
-        if (over || ball.moving || ball.sunk || cat || !nextBtn.hidden) return;
+        if (over || waiting || ball.moving || ball.sunk || cat || !pop.hidden) return;
         e.preventDefault(); cv.setPointerCapture(e.pointerId); aim = { from: pt(e), a: 0, p: 0 };
       });
       cv.addEventListener("pointermove", e => {
@@ -254,12 +263,17 @@
         P.shoot(ball, a.a, a.p); hud();
       };
       cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", () => aim = null);
-      nextBtn.addEventListener("click", () => { loadHole(); });
+      nextBtn.addEventListener("click", () => { if (st.hole >= HOLES.length) { pop.hidden = true; finish(); } else loadHole(); });
+      closeBtn.addEventListener("click", () => { pop.hidden = true; });
+      el.querySelector("[data-a=card]").addEventListener("click", () => waiting ? (pop.hidden = false) : popup("Scorecard", `Total so far: ${total()} strokes${st.scores.length ? ` (${diffTxt(total() - parSoFar())})` : ""}`, "view"));
       const ro = new ResizeObserver(() => size()); ro.observe(wrap);
       ctx.cleanup(() => { cancelAnimationFrame(raf); ro.disconnect(); });
 
       loadHole();
-      if (over) { msg.textContent = ""; }
+      setTimeout(() => $(".pt-hud").scrollIntoView({ block: "start", behavior: "smooth" }), 250);
+      // reopened between holes: show the pop-up again
+      if (!over && st.scores.length > hi && st.hole < HOLES.length) { }
+      if (!over && st.hole >= HOLES.length) { waiting = true; popup("Round complete!", `${total()} strokes`, "end"); }
       raf = requestAnimationFrame(frame);
     },
     check() { return { problems: [], preview: `<p class="note">18 built-in holes, par ${P.HOLES.reduce((a, h) => a + h.par, 0)}. Each one checked to be sinkable at or under par.</p>` }; }
