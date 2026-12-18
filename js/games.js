@@ -29,6 +29,13 @@
   }
 
   /* ============ 1. WORD GUESS ============ */
+  // Real-word lists (words/en-5.txt etc.), loaded once per language and length.
+  // If a list can't load (offline), every guess is accepted rather than blocking play.
+  const lists = {};
+  function wordList(lang, L) {
+    const k = lang + "-" + L;
+    return lists[k] || (lists[k] = fetch(`words/${k}.txt`).then(r => r.ok ? r.text() : Promise.reject()).then(t => new Set(t.split("\n"))).catch(() => null));
+  }
   function score(guess, answer) {
     const res = Array(answer.length).fill("miss"), left = {};
     [...answer].forEach((ch, i) => { if (guess[i] === ch) res[i] = "hit"; else left[ch] = (left[ch] || 0) + 1; });
@@ -46,6 +53,8 @@
       el.innerHTML = `<div class="wg" style="grid-template-rows:repeat(${T},auto)">${Array.from({ length: T }, () => `<div class="wr" style="grid-template-columns:repeat(${L},auto)">${"<div class='t'></div>".repeat(L)}</div>`).join("")}</div><div class="msg"></div><div class="kbh"></div>`;
       const rowsEl = el.querySelectorAll(".wr"), msg = $(".msg", el);
       const kb = keyboard($(".kbh", el), key, "Enter", lang);
+      let dict, busy = false; const dictP = wordList(lang, L).then(d => dict = d);
+      const shake = () => { const r = rowsEl[st.guesses.length]; r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); };
       function draw() {
         const colors = {}, rank = { hit: 3, near: 2, miss: 1 };
         rowsEl.forEach((r, i) => {
@@ -64,7 +73,9 @@
         if (over) return;
         if (k === "BACK") cur = cur.slice(0, -1);
         else if (k === "ENTER") {
-          if (cur.length < L) { msg.textContent = `Needs ${L} letters`; const r = rowsEl[st.guesses.length]; r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); return; }
+          if (cur.length < L) { msg.textContent = lang === "el" ? `Χρειάζεται ${L} γράμματα` : `Needs ${L} letters`; shake(); return; }
+          if (dict === undefined) { if (!busy) { busy = true; dictP.then(() => { busy = false; key("ENTER"); }); } return; }
+          if (dict && cur !== ans && !dict.has(cur)) { msg.textContent = lang === "el" ? "Δεν είναι στη λίστα λέξεων" : "Not in word list"; shake(); return; }
           st.guesses.push(cur); cur = ""; ctx.save(st);
           const n = st.guesses.length, won = st.guesses[n - 1] === ans;
           if (won || n >= T) {
@@ -82,7 +93,9 @@
     check(g) {
       const lang = langOf(g), a = wordOf(g.answer, lang), p = [];
       if (a.length < 4 || a.length > 7) p.push("The answer should be 4 to 7 letters.");
-      return { problems: p, preview: `<pre>Answer: ${esc(a)}  (${a.length} letters, ${g.tries || 6} tries${lang === "el" ? ", Greek keyboard" : ""})</pre>` };
+      const tag = "wl" + Math.random().toString(36).slice(2);
+      if (!p.length) wordList(lang, a.length).then(d => { const e = document.getElementById(tag); if (e) e.textContent = !d ? "Couldn't load the word list." : d.has(a) ? "In the word list ✓" : "Not in the word list. That's fine: the answer is always accepted, but players can't use it as a guess in other puzzles."; });
+      return { problems: p, preview: `<pre>Answer: ${esc(a)}  (${a.length} letters, ${g.tries || 6} tries${lang === "el" ? ", Greek keyboard" : ""})</pre><p class="note" id="${tag}"></p>` };
     }
   };
 
