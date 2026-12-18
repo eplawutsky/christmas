@@ -35,7 +35,7 @@
 
 window.HUB = {
   // Shown at the top of the home screen.
-  title: "Christmas Puzzle Hub",
+  title: "Plawutsky Christmas Puzzles",
   subtitle: "Four scored puzzles. One champion. Plenty more for fun.",
 
   // Paste the Google Sheet web app address here (see SETUP.md).

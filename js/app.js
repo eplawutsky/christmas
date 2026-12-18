@@ -2,6 +2,7 @@
 (function () {
   const H = window.HUB, GAMES = window.GAMES, esc = window.esc;
   const app = document.getElementById("app");
+  if (H.title) document.title = H.title;
   const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats" };
   const TYPE_MORE = { wordguess: "More Word Guesses", mini: "More Mini Crosswords", groups: "More Four Groups", search: "More Theme Searches" };
   const TYPE_BLURB = { wordguess: "More hidden words to guess.", mini: "More quick crosswords.", groups: "More sets of four to sort.", search: "More hidden theme words.", cats: "Endless logic puzzles. A fresh board every time." };
