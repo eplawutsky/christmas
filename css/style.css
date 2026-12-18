@@ -17,6 +17,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html { touch-action: manipulation; }
 html, body { margin: 0; }
 body {
   background: var(--pine);

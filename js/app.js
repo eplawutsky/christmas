@@ -244,6 +244,13 @@
     else home();
     scrollTo(0, 0);
   }
+  // Phones: go full screen on the first tap (browsers don't allow it without one).
+  // iPhones don't support this for web pages; there, "Add to Home Screen" opens it full screen.
+  const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone;
+  if (!standalone && matchMedia("(pointer: coarse)").matches && document.documentElement.requestFullscreen) {
+    const goFull = () => { document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); };
+    addEventListener("click", goFull, { once: true, capture: true });
+  }
   addEventListener("hashchange", route);
   addEventListener("online", flush);
   route();

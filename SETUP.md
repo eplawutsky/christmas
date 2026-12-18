@@ -48,6 +48,7 @@ Open `https://<your-username>.github.io/christmas/#check`. It shows each puzzle 
 ## 4. On Christmas Day
 
 - Turn the game address into a QR code (any free QR generator) and print it or put it on the TV.
+- Full screen: Android phones switch to full screen on the first tap. iPhones and iPads can't do that for web pages, so suggest Share › **Add to Home Screen**: the icon then opens the puzzles full screen like an app.
 - Put `…/christmas/#board` on a TV or laptop for a live leaderboard that refreshes every 20 seconds.
 - Each player types their first name once. Two people can share a tablet: tap "Not you?" to switch players.
 - In the repository the site files sit at the top level, next to this guide.
