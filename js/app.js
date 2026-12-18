@@ -92,6 +92,8 @@
   }
   const solvedCount = list => list.filter(g => { const p = ls.get(pkey(g.id)); return p && p.result && p.result.solved; }).length;
 
+  function clearDevice() { try { Object.keys(localStorage).filter(k => k.startsWith("xh.")).forEach(k => localStorage.removeItem(k)); } catch {} }
+
   async function home() {
     if (!me()) return nameCard();
     let total = 0, done = 0;
@@ -109,7 +111,14 @@
       <div class="games">${scoredHtml}</div>
       <div class="total">${done} of ${SCORED.length} played<b>${total} points</b></div>
       <div class="card"><div class="row"><h2 class="grow">Leaderboard</h2><a class="linkbtn" href="#board">TV view</a></div><div id="lb"><p class="note">Loading…</p></div></div>
-      ${BONUS.length ? `<h3 class="sect">More puzzles <span>Just for fun · play as often as you like</span></h3><div class="games fun">${bonusHtml}</div>` : ""}`;
+      ${BONUS.length ? `<h3 class="sect">More puzzles <span>Just for fun · play as often as you like</span></h3><div class="games fun">${bonusHtml}</div>` : ""}
+      <div class="foot"><button class="linkbtn" id="wipe">Clear this device</button>
+        <div class="card wipe" id="wipebox" hidden><h3>Clear this device?</h3><p>This removes your name and everything played on this phone or tablet, so the scored puzzles can be played again here. Scores already on the leaderboard stay there.</p>
+        <div class="row" style="justify-content:center"><button class="btn" id="wipeyes">Yes, clear it</button><button class="btn alt" id="wipeno">Cancel</button></div></div></div>`;
+    const wbox = document.getElementById("wipebox");
+    document.getElementById("wipe").addEventListener("click", () => { wbox.hidden = false; wbox.scrollIntoView({ block: "center", behavior: "smooth" }); });
+    document.getElementById("wipeno").addEventListener("click", () => { wbox.hidden = true; });
+    document.getElementById("wipeyes").addEventListener("click", () => { clearDevice(); toast("This device is cleared"); window.scrollTo(0, 0); home(); });
     app.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => location.hash = b.dataset.go));
     document.getElementById("chg").addEventListener("click", () => nameCard(true));
     flush().finally(() => drawBoard(document.getElementById("lb"), false));
@@ -238,7 +247,7 @@
     document.getElementById("wipe").addEventListener("click", e => {
       const b = e.target;
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to clear everything"; return; }
-      try { Object.keys(localStorage).filter(k => k.startsWith("xh.")).forEach(k => localStorage.removeItem(k)); } catch {}
+      clearDevice();
       toast("Cleared"); location.hash = "";
     });
   }

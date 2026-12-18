@@ -308,3 +308,7 @@ svg.cat.ear .earL { animation: ear .25s 3; }
 .pt-box .pt-sub { margin: 6px 0 12px; }
 .pt-box .pt-tab th { text-align: left; }
 @keyframes popin { from { transform: scale(.9); opacity: 0; } }
+.foot { text-align: center; margin: 28px 0 10px; }
+.foot .linkbtn { opacity: .75; font-size: 14px; }
+.foot .wipe { margin-top: 10px; text-align: center; }
+.foot .wipe p { margin: 6px 0 12px; }
