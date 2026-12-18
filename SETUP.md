@@ -3,6 +3,15 @@
 Everything lives in two folders:
 
 - `site/` is the web page (games, styling, and **`site/js/content.js`, the only file you edit for puzzles**).
+
+## Scored vs. just for fun
+
+`content.js` has two lists, each marked with a big ##### banner:
+
+- **`scored`**: the competition. Each person gets one try at each, and points go to the leaderboard. Each needs a unique `id`.
+- **`bonus`**: just for fun, shown under "More puzzles" on the home screen. Never scored, replayable, no id needed. Add as many as you like. Hidden Cats lives here as an endless puzzle: a fresh board (6×6, 7×7 or 8×8) every time.
+
+To move a puzzle between lists, cut and paste its `{ … },` block. The `#check` page shows the two lists under separate headings.
 - `apps-script/Code.gs` is the little script that turns a Google Sheet into the shared leaderboard.
 
 ## 1. Make the leaderboard Sheet (about 10 minutes)
@@ -41,9 +50,10 @@ Open `https://<your-username>.github.io/christmas/#check`. It shows each puzzle 
 - Turn the game address into a QR code (any free QR generator) and print it or put it on the TV.
 - Put `…/christmas/#board` on a TV or laptop for a live leaderboard that refreshes every 20 seconds.
 - Each player types their first name once. Two people can share a tablet: tap "Not you?" to switch players.
+- In the repository the site files sit at the top level, next to this guide.
 - After your own dry run, open `#check` and tap **Clear this device**, and delete the test rows in the Sheet.
 
-## Scoring (60 points max per puzzle, 300 total)
+## Scoring (scored list only: 60 points max per puzzle, 240 total with the four samples)
 
 | Puzzle | Points |
 |---|---|
@@ -51,4 +61,3 @@ Open `https://<your-username>.github.io/christmas/#check`. It shows each puzzle 
 | Mini crossword | 60 minus 1 per 10 seconds, minus 5 per "Check letters"; at least 20 if solved; 0 if given up |
 | Four groups | 10 per group found, plus 5 per unused mistake if all four are found |
 | Theme search | 60 minus 10 per hint, at least 20; 0 if given up |
-| Hidden cats | 60 minus 1 per 15 seconds, at least 20; 0 if given up |

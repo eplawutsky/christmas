@@ -202,3 +202,17 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 #toast.on { visibility: visible; transform: translateX(-50%) translateY(0); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* sections, tags, bonus tiles */
+.sect { font-size: 22px; margin: 22px 0 4px; color: #fff; }
+.sect span { display: block; font-size: 14px; font-weight: 400; color: #cfe3da; }
+.games.fun .game { background: #eaf5ef; }
+.tag { display: inline-block; margin: 0 0 8px; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--cran); color: #fff; }
+.tag.fun { background: var(--ice); color: var(--ink); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.tiles button { border: 0; border-radius: 14px; background: var(--snow); color: var(--ink); min-height: 92px; display: grid; place-content: center; gap: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.tiles button b { font-size: 30px; line-height: 1; }
+.tiles button span { font-size: 14px; color: var(--mute); }
+.tiles button.won { background: #d8f1e1; }
+.tiles button.going { background: #fff3d6; }
+.tiles button.lost { background: #eceeed; }

@@ -4,14 +4,30 @@
   ============================================================
   This is the only file you need to edit to change the puzzles.
 
+  The file has two lists:
+
+    scored: [ ... ]   THE COMPETITION. Each person plays each of these
+                      ONCE, and the points go to the leaderboard.
+
+    bonus:  [ ... ]   JUST FOR FUN. Shown under "More puzzles". Never
+                      scored, can be replayed as often as people like.
+                      Add as many as you want.
+
+  To move a puzzle between the two, cut it from one list and paste it
+  into the other (including its { and }, and the comma after it).
+
   Rules of thumb:
   - Keep the quotes and commas exactly as they are around each value.
   - Letters can be typed in any case; the games use capitals.
-  - After editing, open the site with #check at the end of the
-    address (for example  https://yourname.github.io/christmas/#check )
-    to see every puzzle solved and any problems listed in red.
-  - Every game needs a unique "id". If you change a puzzle after
-    people have played it, give it a new id so old scores don't mix.
+  - After editing, open the site with #check at the end of the address
+    (https://eplawutsky.github.io/christmas/#check) to see every puzzle
+    solved, with any problems listed in red.
+  - Every SCORED puzzle needs a unique "id". If you change a scored
+    puzzle after people have played it, give it a new id.
+    Bonus puzzles don't need an id.
+
+  Puzzle types: "wordguess", "mini", "groups", "search", "cats".
+  Each type's fields are explained on the first example of it below.
 
   Everything below is SAMPLE content. Replace it with your own.
   ============================================================
@@ -20,19 +36,21 @@
 window.HUB = {
   // Shown at the top of the home screen.
   title: "Christmas Puzzle Hub",
-  subtitle: "Five puzzles. Fourteen players. One champion.",
+  subtitle: "Four scored puzzles. One champion. Plenty more for fun.",
 
   // Paste the Google Sheet web app address here (see SETUP.md).
   // Leave it empty ("") to play without the shared leaderboard.
   scoresUrl: "",
 
-  // The games, in the order they appear on the home screen.
-  games: [
+  // ##########################################################
+  // ##  SCORED: THE COMPETITION (one try each, on the board) ##
+  // ##########################################################
+  scored: [
 
     // ---------------------------------------------------------
-    // 1. WORD GUESS: guess the hidden word in six tries.
-    //    The answer can be 4 to 7 letters long.
-    //    Any letters are accepted as guesses (no dictionary check).
+    // WORD GUESS: guess the hidden word in six tries.
+    //   answer: 4 to 7 letters. Any letters are accepted as
+    //   guesses (no dictionary check).
     // ---------------------------------------------------------
     {
       id: "word-2026",
@@ -44,11 +62,11 @@ window.HUB = {
     },
 
     // ---------------------------------------------------------
-    // 2. MINI CROSSWORD
-    //    grid: one line per row, letters for answers and # for
-    //    black squares. Every row must be the same length.
-    //    Clues are matched to answers by the WORD itself,
-    //    so you never have to work out the numbers.
+    // MINI CROSSWORD
+    //   grid: one line per row, letters for answers and # for
+    //   black squares. Every row must be the same length.
+    //   Clues are matched to answers by the WORD itself,
+    //   so you never have to work out the numbers.
     // ---------------------------------------------------------
     {
       id: "mini-2026",
@@ -79,9 +97,9 @@ window.HUB = {
     },
 
     // ---------------------------------------------------------
-    // 3. FOUR GROUPS: sort 16 words into four hidden groups.
-    //    level 1 = easiest (gold), 4 = trickiest (purple).
-    //    Each group needs exactly four words, all 16 different.
+    // FOUR GROUPS: sort 16 words into four hidden groups.
+    //   level 1 = easiest (gold), 4 = trickiest (pink).
+    //   Exactly four words per group, all 16 different.
     // ---------------------------------------------------------
     {
       id: "groups-2026",
@@ -98,13 +116,11 @@ window.HUB = {
     },
 
     // ---------------------------------------------------------
-    // 4. THEME WORD SEARCH: find the theme words hidden as
-    //    snaking paths in a 6 x 8 letter grid. Every letter is
-    //    used exactly once. The "spanner" crosses the board
-    //    from one side to the other.
-    //    The letters in spanner + words must add up to exactly
-    //    48 (the grid size). #check tells you the current total.
-    //    Changing "seed" shuffles the layout.
+    // THEME SEARCH: find theme words hidden as snaking paths
+    //   in a 6 x 8 letter grid. Every letter is used once.
+    //   The "spanner" crosses the board side to side.
+    //   Letters in spanner + words must add up to exactly 48.
+    //   #check shows the current total. "seed" shuffles the layout.
     // ---------------------------------------------------------
     {
       id: "search-2026",
@@ -115,23 +131,51 @@ window.HUB = {
       spanner: "DECORATE",
       words: ["TINSEL", "LIGHTS", "GARLAND", "ANGEL", "STAR", "BAUBLE", "RIBBON"],
       seed: 7
+    }
+  ],
+
+  // ##########################################################
+  // ##  BONUS: JUST FOR FUN (never scored, replay any time)  ##
+  // ##########################################################
+  // Only the fields that make the puzzle are needed here.
+  // "name" is optional; puzzles are numbered automatically.
+  bonus: [
+
+    // HIDDEN CATS: endless logic puzzles, a fresh board every time.
+    // size is the starting size (6, 7 or 8); players can switch.
+    { type: "cats", size: 7 },
+
+    // Extra word guesses
+    { type: "wordguess", answer: "HOLLY" },
+    { type: "wordguess", answer: "FROST" },
+    { type: "wordguess", answer: "COCOA" },
+    { type: "wordguess", answer: "CHEER" },
+    { type: "wordguess", answer: "SLEIGH" },
+    { type: "wordguess", answer: "WREATH" },
+
+    // Extra four groups
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Snow___", words: ["MAN", "BALL", "FLAKE", "STORM"] },
+        { level: 2, name: "Gift wrap supplies", words: ["TAPE", "RIBBON", "BOW", "PAPER"] },
+        { level: 3, name: "Evergreens", words: ["FIR", "SPRUCE", "PINE", "CEDAR"] },
+        { level: 4, name: "Hidden ICE", words: ["NOTICE", "PRICE", "JUICE", "OFFICE"] }
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Hot drinks", words: ["COCOA", "CIDER", "TEA", "EGGNOG"] },
+        { level: 2, name: "Hockey words", words: ["PUCK", "STICK", "NET", "ICING"] },
+        { level: 3, name: "Card games", words: ["RUMMY", "EUCHRE", "CRIBBAGE", "HEARTS"] },
+        { level: 4, name: "___ cracker", words: ["NUT", "FIRE", "SAFE", "WISE"] }
+      ]
     },
 
-    // ---------------------------------------------------------
-    // 5. HIDDEN CATS: a logic puzzle. Place one cat in every
-    //    row, every column and every coloured patch. Cats never
-    //    touch, not even corner to corner. Some squares show
-    //    how many cats are next to them, like Minesweeper.
-    //    size: 6 to 9 (bigger is harder).
-    //    Changing "seed" makes a brand new puzzle.
-    // ---------------------------------------------------------
-    {
-      id: "cats-2026",
-      type: "cats",
-      name: "Hidden Cats",
-      blurb: "Logic puzzle. Find the cats napping under the tree.",
-      size: 7,
-      seed: 2026
-    }
+    // Extra theme searches (letters must total 48)
+    { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
+    { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
+    { type: "search", clue: "Pass the plates", spanner: "CRANBERRY", words: ["TURKEY", "GRAVY", "STUFFING", "CARROTS", "PUDDING", "TRIFLE"], seed: 1 }
   ]
 };

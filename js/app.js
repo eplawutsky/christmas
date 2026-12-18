@@ -2,6 +2,17 @@
 (function () {
   const H = window.HUB, GAMES = window.GAMES, esc = window.esc;
   const app = document.getElementById("app");
+  const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats" };
+  const TYPE_MORE = { wordguess: "More Word Guesses", mini: "More Mini Crosswords", groups: "More Four Groups", search: "More Theme Searches" };
+  const TYPE_BLURB = { wordguess: "More hidden words to guess.", mini: "More quick crosswords.", groups: "More sets of four to sort.", search: "More hidden theme words.", cats: "Endless logic puzzles. A fresh board every time." };
+  const SCORED = (H.scored || H.games || []).map(g => ({ ...g, scored: true, name: g.name || TYPE_NAMES[g.type] }));
+  const count = {};
+  const BONUS = (H.bonus || []).map(g => {
+    const n = count[g.type] = (count[g.type] || 0) + 1;
+    return { ...g, scored: false, num: n, id: g.id || `fun-${g.type}-${n}`, name: g.name || (g.type === "cats" ? TYPE_NAMES.cats : `${TYPE_NAMES[g.type]} #${n}`), endless: g.type === "cats" };
+  });
+  const ALL = [...SCORED, ...BONUS];
+  const BONUS_TYPES = [...new Set(BONUS.map(g => g.type))];
   const ls = {
     get(k, d) { try { const v = localStorage.getItem("xh." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem("xh." + k, JSON.stringify(v)); } catch {} },
@@ -36,7 +47,7 @@
   }
   function localBoard() {
     const games = {}; let total = 0;
-    H.games.forEach(g => { const p = ls.get(pkey(g.id)); if (p && p.result) { games[g.id] = p.result.points; total += p.result.points; } });
+    SCORED.forEach(g => { const p = ls.get(pkey(g.id)); if (p && p.result) { games[g.id] = p.result.points; total += p.result.points; } });
     return { players: me() ? [{ name: me(), total, games }] : [] };
   }
 
@@ -62,23 +73,47 @@
 
   function iconFor(g) { const G = GAMES[g.type]; return `<div class="ic" style="background:${G.color}">${G.icon}</div>`; }
 
+  function gameButton(g, label) {
+    const p = ls.get(pkey(g.id)), res = p && p.result;
+    let status;
+    if (label) status = `<span class="st ${label.done ? "done" : "play"}">${esc(label.text)}</span>`;
+    else if (res) status = g.scored ? `<span class="st done">${res.points} pts</span>` : `<span class="st done">${res.solved ? "Solved ✓" : "Done"}</span>`;
+    else status = `<span class="st play">${p ? "Resume" : "Play"}</span>`;
+    return `<div class="ic" style="background:${GAMES[g.type].color}">${GAMES[g.type].icon}</div><div><strong>${esc(g.name)}</strong><span class="bl">${esc(g.blurb || "")}</span></div>${status}`;
+  }
+  const solvedCount = list => list.filter(g => { const p = ls.get(pkey(g.id)); return p && p.result && p.result.solved; }).length;
+
   async function home() {
     if (!me()) return nameCard();
     let total = 0, done = 0;
-    const list = H.games.map(g => {
-      const p = ls.get(pkey(g.id)), res = p && p.result;
-      if (res) { total += res.points; done++; }
-      const status = res ? `<span class="st done">${res.points} pts</span>` : p ? `<span class="st play">Resume</span>` : `<span class="st play">Play</span>`;
-      return `<button class="game" data-id="${esc(g.id)}">${iconFor(g)}<div><strong>${esc(g.name)}</strong><span class="bl">${esc(g.blurb || "")}</span></div>${status}</button>`;
+    SCORED.forEach(g => { const p = ls.get(pkey(g.id)); if (p && p.result) { total += p.result.points; done++; } });
+    const scoredHtml = SCORED.map(g => `<button class="game" data-go="play-${esc(g.id)}">${gameButton(g)}</button>`).join("");
+    const bonusHtml = BONUS_TYPES.map(t => {
+      const list = BONUS.filter(g => g.type === t);
+      if (t === "cats" || list.length === 1) { const g = list[0]; return `<button class="game" data-go="play-${esc(g.id)}">${gameButton({ ...g, name: g.type === "cats" ? g.name : TYPE_NAMES[t], blurb: g.blurb || TYPE_BLURB[t] }, g.type === "cats" ? { text: "Play" } : null)}</button>`; }
+      return `<button class="game" data-go="more-${t}">${gameButton({ type: t, id: "", name: TYPE_MORE[t], blurb: TYPE_BLURB[t] }, { text: `${solvedCount(list)} of ${list.length}`, done: false })}</button>`;
     }).join("");
     app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="linkbtn" id="chg">Not you?</button></div>
-      <div class="games">${list}</div>
-      <div class="total">${done} of ${H.games.length} played<b>${total} points</b></div>
-      <div class="card"><div class="row"><h2 class="grow">Leaderboard</h2><a class="linkbtn" href="#board">TV view</a></div><div id="lb"><p class="note">Loading…</p></div></div>`;
-    app.querySelectorAll(".game").forEach(b => b.addEventListener("click", () => location.hash = "play-" + b.dataset.id));
+      <h3 class="sect">The competition <span>One try each · counts on the leaderboard</span></h3>
+      <div class="games">${scoredHtml}</div>
+      <div class="total">${done} of ${SCORED.length} played<b>${total} points</b></div>
+      <div class="card"><div class="row"><h2 class="grow">Leaderboard</h2><a class="linkbtn" href="#board">TV view</a></div><div id="lb"><p class="note">Loading…</p></div></div>
+      ${BONUS.length ? `<h3 class="sect">More puzzles <span>Just for fun · play as often as you like</span></h3><div class="games fun">${bonusHtml}</div>` : ""}`;
+    app.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => location.hash = b.dataset.go));
     document.getElementById("chg").addEventListener("click", () => nameCard(true));
     flush().finally(() => drawBoard(document.getElementById("lb"), false));
+  }
+
+  function more(type) {
+    if (!me()) return nameCard();
+    const list = BONUS.filter(g => g.type === type);
+    if (!list.length) { location.hash = ""; return; }
+    app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(TYPE_MORE[type])}</h2></div>
+      <p class="how">Just for fun: no scores, and you can replay any of them.</p>
+      <div class="tiles">${list.map(g => { const p = ls.get(pkey(g.id)), r = p && p.result; return `<button data-go="play-${esc(g.id)}" class="${r ? (r.solved ? "won" : "lost") : p ? "going" : ""}"><b>${g.num}</b><span>${r ? (r.solved ? "Solved" : "Tried") : p ? "Started" : "New"}</span></button>`; }).join("")}</div>`;
+    document.getElementById("bk").addEventListener("click", () => { location.hash = ""; });
+    app.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => location.hash = b.dataset.go));
   }
 
   async function drawBoard(el, tv) {
@@ -90,8 +125,8 @@
     const players = (data.players || []).slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
     if (!players.length) { el.innerHTML = `<p class="note">No scores yet. Be the first!</p>`; return; }
     let rank = 0, prev = null;
-    const rows = players.map((p, i) => { if (p.total !== prev) { rank = i + 1; prev = p.total; } return `<tr class="${p.name.toLowerCase() === me().toLowerCase() && !tv ? "me" : ""}"><td class="rank">${rank}</td><td>${esc(p.name)}</td>${H.games.map(g => `<td class="n gcol">${p.games && p.games[g.id] != null ? esc(p.games[g.id]) : "–"}</td>`).join("")}<td class="n"><b>${esc(p.total)}</b></td></tr>`; }).join("");
-    el.innerHTML = `<table class="board"><thead><tr><th></th><th>Player</th>${H.games.map(g => `<th class="n gcol">${esc(g.name)}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>${note ? `<p class="note">${esc(note)}</p>` : ""}`;
+    const rows = players.map((p, i) => { if (p.total !== prev) { rank = i + 1; prev = p.total; } return `<tr class="${p.name.toLowerCase() === me().toLowerCase() && !tv ? "me" : ""}"><td class="rank">${rank}</td><td>${esc(p.name)}</td>${SCORED.map(g => `<td class="n gcol">${p.games && p.games[g.id] != null ? esc(p.games[g.id]) : "–"}</td>`).join("")}<td class="n"><b>${esc(p.total)}</b></td></tr>`; }).join("");
+    el.innerHTML = `<table class="board"><thead><tr><th></th><th>Player</th>${SCORED.map(g => `<th class="n gcol">${esc(g.name)}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>${note ? `<p class="note">${esc(note)}</p>` : ""}`;
   }
 
   function tvBoard() {
@@ -103,17 +138,25 @@
 
   function play(id) {
     if (!me()) return nameCard();
-    const g = H.games.find(x => x.id === id), G = g && GAMES[g.type];
+    const base = ALL.find(x => x.id === id), G = base && GAMES[base.type];
     if (!G) { location.hash = ""; return; }
-    const key = pkey(g.id);
+    const key = pkey(base.id);
     const rec = ls.get(key) || { acc: 0, state: null, result: null };
+    if (base.endless && !rec.seed) { rec.seed = 1 + Math.floor(Math.random() * 1e9); rec.size = rec.size || base.size || 7; }
+    const g = base.endless ? { ...base, seed: rec.seed, size: rec.size } : base;
+    const back = g.scored || g.endless || BONUS.filter(x => x.type === g.type).length < 2 ? "" : "more-" + g.type;
     let since = Date.now();
     const elapsed = () => rec.result ? rec.result.seconds : Math.round(rec.acc + (Date.now() - since) / 1000);
     const persist = () => { if (!rec.result) { rec.acc = elapsed(); since = Date.now(); } ls.set(key, rec); };
     ls.set(key, rec);
     app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(g.name)}</h2>${G.timed ? `<span class="timer" id="tm"></span>` : ""}</div>
+      ${g.scored ? `<p class="tag">Scored · one try</p>` : `<p class="tag fun">Just for fun · not scored</p>`}
+      ${g.endless ? `<div class="modes" id="sz">${[6, 7, 8].map(n => `<button data-n="${n}" class="${n === g.size ? "on" : ""}">${n}×${n}</button>`).join("")}</div>` : ""}
       <p class="how">${esc(G.how)}</p><div id="gm"></div><div id="res"></div>`;
-    document.getElementById("bk").addEventListener("click", () => { location.hash = ""; });
+    document.getElementById("bk").addEventListener("click", () => { location.hash = back; });
+    const fresh = size => { reset(); ls.set(key, { acc: 0, state: null, result: null, size: size || rec.size }); route(); };
+    const sz = document.getElementById("sz");
+    if (sz) sz.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) fresh(+b.dataset.n); });
     const tm = document.getElementById("tm");
     if (tm) { const t = () => tm.textContent = fmt(elapsed()); t(); tick = setInterval(t, 1000); }
     const vis = () => { if (document.hidden) persist(); else since = Date.now(); };
@@ -128,40 +171,57 @@
         if (rec.result) return;
         r.seconds = elapsed(); rec.result = r; ls.set(key, rec); clearInterval(tick);
         if (tm) tm.textContent = fmt(r.seconds);
-        const q = queue(); q.push({ name: me(), device, game: g.id, points: r.points, solved: !!r.solved, detail: r.detail || "", seconds: r.seconds }); ls.set("pending", q);
         document.getElementById("gm").classList.add("finished");
-        showResult(g, r, true);
+        showResult(g, r, true, fresh);
+        if (!g.scored) return;
+        const q = queue(); q.push({ name: me(), device, game: g.id, points: r.points, solved: !!r.solved, detail: r.detail || "", seconds: r.seconds }); ls.set("pending", q);
         flush().then(ok => { const s = document.getElementById("sync"); if (s && H.scoresUrl) s.textContent = ok ? "Score saved to the leaderboard ✓" : "Score saved on this phone; it will reach the leaderboard when you're back online."; });
       }
     };
     G.render(document.getElementById("gm"), g, ctx);
-    if (rec.result) { document.getElementById("gm").classList.add("finished"); showResult(g, rec.result, false); }
+    if (rec.result) { document.getElementById("gm").classList.add("finished"); showResult(g, rec.result, false, fresh); }
   }
 
-  function showResult(g, r, fresh) {
+  function showResult(g, r, isNew, fresh) {
     const el = document.getElementById("res");
-    el.innerHTML = `<div class="card result">
+    const sib = BONUS.filter(x => x.type === g.type && !x.endless);
+    const next = !g.scored && sib.find(x => x.num > g.num && !(ls.get(pkey(x.id)) || {}).result) || sib.find(x => x !== g && !(ls.get(pkey(x.id)) || {}).result);
+    const share = r.share ? `<div class="share">${esc(g.name)}\n${esc(r.share)}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn small alt" id="cp">Copy result</button></div>` : "";
+    el.innerHTML = g.scored ? `<div class="card result">
       <h2>${r.solved ? "Well done!" : "Nice try!"}</h2>
       <div class="big">${esc(r.points)} pts</div>
-      <p>${esc(r.detail || "")}${r.reveal ? `<br>${esc(r.reveal)}` : ""}</p>
-      ${r.share ? `<div class="share">${esc(g.name)}\n${esc(r.share)}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn small alt" id="cp">Copy result</button></div>` : ""}
-      <p class="note" id="sync">${H.scoresUrl ? (fresh ? "Saving score…" : "") : ""}</p>
-      <div class="row" style="justify-content:center"><button class="btn" id="nx">Back to puzzles</button></div></div>`;
-    document.getElementById("nx").addEventListener("click", () => location.hash = "");
+      <p>${esc(r.detail || "")}${r.reveal ? `<br>${esc(r.reveal)}` : ""}</p>${share}
+      <p class="note" id="sync">${H.scoresUrl ? (isNew ? "Saving score…" : "") : ""}</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="nx">Back to puzzles</button></div></div>`
+      : `<div class="card result">
+      <h2>${r.solved ? "Solved!" : "Nice try!"}</h2>
+      <p>${esc(r.detail || "")}${r.reveal ? `<br>${esc(r.reveal)}` : ""}</p>${share}
+      <p class="note">Just for fun, so this one isn't scored.</p>
+      <div class="row" style="justify-content:center">
+        ${g.endless ? `<button class="btn" id="again">New board</button>` : `${next ? `<button class="btn" id="nextp">Next puzzle</button>` : ""}<button class="btn alt" id="again">Play again</button>`}
+        <button class="btn alt" id="nx">Back</button></div></div>`;
+    document.getElementById("nx").addEventListener("click", () => location.hash = g.scored || g.endless || sib.length < 2 ? "" : "more-" + g.type);
+    const ag = document.getElementById("again"); if (ag) ag.addEventListener("click", () => fresh());
+    const np = document.getElementById("nextp"); if (np) np.addEventListener("click", () => location.hash = "play-" + next.id);
     const cp = document.getElementById("cp");
     if (cp) cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText(`${g.name}\n${r.share}`); toast("Copied!"); } catch { toast("Couldn't copy on this device"); } });
-    if (fresh) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+    if (isNew) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
   }
 
   function checkPage() {
-    app.innerHTML = `<h1>Puzzle check</h1><p class="sub">Only for you, the puzzle maker. Red means something needs fixing.</p>` + H.games.map(g => {
+    const card = g => {
       const G = GAMES[g.type];
       if (!G) return `<div class="card chk"><h3>${esc(g.name || g.id)}</h3><p class="err">Unknown type "${esc(g.type)}".</p></div>`;
       let c; try { c = G.check(g); } catch (e) { c = { problems: ["Couldn't read this puzzle: " + e.message], preview: "" }; }
-      const dupId = H.games.filter(x => x.id === g.id).length > 1;
-      if (dupId) c.problems.push(`Another game also uses the id "${g.id}".`);
-      return `<div class="card chk"><h3>${esc(g.name)} <small class="note">(${esc(g.id)})</small></h3>${c.problems.length ? c.problems.map(p => `<p class="err">${esc(p)}</p>`).join("") : `<p class="ok">Looks good ✓</p>`}${c.preview}</div>`;
-    }).join("") + `<div class="card chk"><h3>Leaderboard</h3>${H.scoresUrl ? `<p id="sc">Testing connection…</p>` : `<p class="err">No scoresUrl set, so scores stay on each phone.</p>`}</div>
+      if (g.scored && !g.id) c.problems.push("This scored puzzle needs an id.");
+      if (ALL.filter(x => x.id === g.id).length > 1) c.problems.push(`Another puzzle also uses the id "${g.id}".`);
+      return `<div class="card chk"><h3>${esc(g.name)} ${g.scored ? `<small class="note">(id: ${esc(g.id)})</small>` : ""}</h3>${c.problems.length ? c.problems.map(p => `<p class="err">${esc(p)}</p>`).join("") : `<p class="ok">Looks good ✓</p>`}${c.preview}</div>`;
+    };
+    const bad = ALL.filter(g => { try { return !GAMES[g.type] || GAMES[g.type].check(g).problems.length; } catch { return true; } }).length;
+    app.innerHTML = `<h1>Puzzle check</h1><p class="sub">Only for you, the puzzle maker. ${bad ? `<b style="color:#ffb3bf">${bad} puzzle${bad > 1 ? "s need" : " needs"} fixing</b> (in red below).` : "Everything looks good."}</p>
+      <h3 class="sect">Scored: the competition <span>${SCORED.length} puzzles · one try each · on the leaderboard</span></h3>` + SCORED.map(card).join("") +
+      `<h3 class="sect">Bonus: just for fun <span>${BONUS.length} puzzles · not scored · replayable</span></h3>` + BONUS.filter(g => !g.endless).map(card).join("") +
+      (BONUS.some(g => g.endless) ? `<div class="card chk"><h3>Hidden Cats</h3><p class="ok">Endless: a new board is made each time, always solvable by logic.</p></div>` : "") + `<div class="card chk"><h3>Leaderboard</h3>${H.scoresUrl ? `<p id="sc">Testing connection…</p>` : `<p class="err">No scoresUrl set, so scores stay on each phone.</p>`}</div>
       <div class="card chk"><h3>Start fresh on this device</h3><p>Clears the name and every game played on this phone or tablet (useful after a dry run). It doesn't touch the Google Sheet.</p><button class="btn" id="wipe">Clear this device</button></div><p style="text-align:center"><a href="#">Back to puzzles</a></p>`;
     const sc = document.getElementById("sc");
     if (sc) board().then(d => sc.innerHTML = `<span class="ok">Connected ✓</span> ${esc((d.players || []).length)} player(s) on the board so far.`).catch(() => sc.innerHTML = `<span class="err">Couldn't reach the Google Sheet. Check the address and that the script is deployed for "Anyone".</span>`);
@@ -177,6 +237,7 @@
     reset();
     const h = location.hash.slice(1);
     if (h.startsWith("play-")) play(h.slice(5));
+    else if (h.startsWith("more-")) more(h.slice(5));
     else if (h === "board") tvBoard();
     else if (h === "check") checkPage();
     else home();
