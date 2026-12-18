@@ -404,8 +404,27 @@
           return `<button data-k="${k}" class="${cls}" style="background-color:${REG[r % REG.length]}" aria-label="row ${y + 1} column ${x + 1}">${clueMap.has(k) ? `<b>${clueMap.get(k)}</b>` : ""}</button>`;
         }).join("")}</div>
         <div class="msg"></div>
-        <div class="row over-hide" style="justify-content:center"><button class="btn small alt" data-a="clear">Clear board</button><button class="btn small alt" data-a="give">Give up</button></div>`;
+        <div class="row over-hide" style="justify-content:center"><button class="btn small gold" data-a="hint">Hint</button><button class="btn small alt" data-a="clear">Clear board</button><button class="btn small alt" data-a="give">Give up</button></div>`;
       const btns = el.querySelectorAll(".cg button"), msg = $(".msg", el);
+      st.hints = st.hints || 0;
+      let hint = null; // { k, text }
+      function getHint() {
+        const sol = k => C.cats[Math.floor(k / n)] === k % n;
+        const wrongCat = st.m.findIndex((v, k) => v === 2 && !sol(k));
+        if (wrongCat >= 0) return { k: wrongCat, text: "This cat is in the wrong spot. Tap it to clear it." };
+        const wrongX = st.m.findIndex((v, k) => v === 1 && sol(k));
+        if (wrongX >= 0) return { k: wrongX, text: "Careful: a cat is hiding under this ✕." };
+        const h = C.hint(st.m);
+        const k = h ? h.k : C.cats.map((x, y) => y * n + x).find(q => st.m[q] !== 2);
+        if (k === undefined) return null;
+        const y = Math.floor(k / n) + 1, x = k % n + 1;
+        const why = !h ? "Here's a free one." :
+          h.why === "row" ? `Cat here! It's the only square left in row ${y} that can hold one.` :
+          h.why === "column" ? `Cat here! It's the only square left in column ${x} that can hold one.` :
+          h.why === "patch" ? "Cat here! It's the only square left in this coloured patch that can hold one." :
+          `Cat here! The circled ${clueMap.get(h.at)} next to it still needs cats, and this is one of the only squares left around it.`;
+        return { k, text: why + " (Squares in line with a cat, in its patch or touching it can't hold another.)" };
+      }
       function conflicts() {
         const bad = new Set(), cs = []; st.m.forEach((v, k) => v === 2 && cs.push(k));
         for (let a = 0; a < cs.length; a++) for (let b = a + 1; b < cs.length; b++) {
@@ -421,23 +440,27 @@
           const v = over ? (C.cats[Math.floor(k / n)] === k % n ? 2 : st.m[k] === 1 ? 1 : 0) : st.m[k];
           b.innerHTML = v === 2 ? CAT : v === 1 ? `<span class="x">✕</span>` : "";
           b.classList.toggle("bad", !over && bad.has(k));
+          b.classList.toggle("hintc", !over && !!hint && hint.k === k);
         });
         const placed = st.m.filter(v => v === 2).length;
-        msg.textContent = over ? "" : bad.size ? "Some cats are breaking the rules." : `${placed} of ${n} cats placed`;
+        msg.textContent = over ? "" : hint ? hint.text : bad.size ? "Some cats are breaking the rules." : `${placed} of ${n} cats placed`;
       }
       el.addEventListener("click", e => {
         if (over) return;
         const b = e.target.closest(".cg button");
         if (b) {
           const k = +b.dataset.k; if (clueMap.has(k)) return;
-          st.m[k] = (st.m[k] + 1) % 3; ctx.save(st); draw();
+          st.m[k] = (st.m[k] + 1) % 3; ctx.save(st);
+          if (hint && (hint.k !== k || st.m[k] === 2 || st.m[k] === 0)) hint = null;
+          draw();
           const ok = C.cats.every((x, y) => st.m[y * n + x] === 2) && st.m.filter(v => v === 2).length === n;
-          if (ok) { over = true; draw(); const s = ctx.elapsed(); ctx.finish({ points: Math.max(20, 60 - Math.floor(s / 15)), solved: true, detail: ctx.fmt(s), share: `All ${n} cats found in ${ctx.fmt(s)} 🐈` }); }
+          if (ok) { over = true; draw(); const s = ctx.elapsed(); ctx.finish({ points: Math.max(20, 60 - Math.floor(s / 15)), solved: true, detail: ctx.fmt(s) + (st.hints ? `, ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""), share: `All ${n} cats found in ${ctx.fmt(s)}${st.hints ? ` with ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""} 🐈` }); }
           return;
         }
         const a = e.target.closest("[data-a]"); if (!a) return;
+        if (a.dataset.a === "hint") { hint = getHint(); if (hint) { st.hints++; ctx.save(st); } draw(); return; }
         if (a.dataset.a === "clear") {
-          if (a.dataset.sure) { st.m.fill(0); ctx.save(st); draw(); a.textContent = "Clear board"; delete a.dataset.sure; }
+          if (a.dataset.sure) { hint = null; st.m.fill(0); ctx.save(st); draw(); a.textContent = "Clear board"; delete a.dataset.sure; }
           else { a.dataset.sure = 1; a.textContent = "Tap again to clear"; setTimeout(() => { a.textContent = "Clear board"; delete a.dataset.sure; }, 3000); }
         }
         if (a.dataset.a === "give") {

@@ -184,6 +184,8 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .cg button.clue b { width: 70%; aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--ink); }
 .cg button.bad svg { filter: drop-shadow(0 0 3px var(--cran)); }
 .cg button.bad::after { content: ""; position: absolute; inset: 8%; border: 3px solid var(--cran); border-radius: 50%; }
+.cg button.hintc { box-shadow: inset 0 0 0 4px var(--gold); animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.15); } }
 .modes { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
 .modes button { border: 0; border-radius: 999px; padding: 8px 16px; min-height: 44px; background: rgba(255,255,255,.12); color: #fff; font-weight: 700; }
 .modes button.on { background: var(--gold); color: var(--ink); }
