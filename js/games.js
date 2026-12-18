@@ -563,5 +563,6 @@
   };
 
   window.GAMES = { wordguess, mini, groups, search, cats };
+  window.catSVG = catSVG;
   window.esc = esc;
 })();

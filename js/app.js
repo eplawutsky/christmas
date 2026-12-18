@@ -3,9 +3,9 @@
   const H = window.HUB, GAMES = window.GAMES, esc = window.esc;
   const app = document.getElementById("app");
   if (H.title) document.title = H.title;
-  const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats" };
-  const TYPE_MORE = { wordguess: "More Word Guesses", mini: "More Mini Crosswords", groups: "More Four Groups", search: "More Theme Searches" };
-  const TYPE_BLURB = { wordguess: "More hidden words to guess.", mini: "More quick crosswords.", groups: "More sets of four to sort.", search: "More hidden theme words.", cats: "Endless logic puzzles. A fresh board every time." };
+  const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats", putt: "Christmas Mini Putt" };
+  const TYPE_MORE = { wordguess: "More Word Guesses", mini: "More Mini Crosswords", groups: "More Four Groups", search: "More Theme Searches", putt: "More Mini Putt" };
+  const TYPE_BLURB = { wordguess: "More hidden words to guess.", mini: "More quick crosswords.", groups: "More sets of four to sort.", search: "More hidden theme words.", cats: "Endless logic puzzles. A fresh board every time.", putt: "18 easy holes of festive mini golf. Watch out for cats." };
   const SCORED = (H.scored || H.games || []).map(g => ({ ...g, scored: true, name: g.name || TYPE_NAMES[g.type] }));
   // Bonus puzzles sit on "shelves": one home-screen button each.
   // Same "group" text = same shelf; a "name" alone = its own button; otherwise grouped by type.
@@ -15,7 +15,7 @@
     const key = g.type === "cats" ? "cats" : g.group ? "set-" + slug(g.group) : g.name ? "own-" + i : g.type;
     const n = count[key] = (count[key] || 0) + 1;
     const id = g.id || (key === g.type || key === "cats" ? `fun-${g.type}-${n}` : `fun-${key}-${n}`);
-    const name = g.name || (g.type === "cats" ? TYPE_NAMES.cats : g.group ? `${g.group} #${n}` : `${TYPE_NAMES[g.type]} #${n}`);
+    const name = g.name || (g.type === "cats" || g.type === "putt" ? TYPE_NAMES[g.type] : g.group ? `${g.group} #${n}` : `${TYPE_NAMES[g.type]} #${n}`);
     return { ...g, scored: false, num: n, key, id, name, endless: g.type === "cats" };
   });
   const ALL = [...SCORED, ...BONUS];

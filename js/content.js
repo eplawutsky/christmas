@@ -147,6 +147,9 @@ window.HUB = {
     // size is the starting size (6, 7 or 8); players can switch.
     { type: "cats", size: 7 },
 
+    // CHRISTMAS MINI PUTT: 18 built-in holes (nothing to fill in).
+    { type: "putt" },
+
     // Extra word guesses
     { type: "wordguess", answer: "HOLLY" },
     { type: "wordguess", answer: "FROST" },

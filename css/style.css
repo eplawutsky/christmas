@@ -282,3 +282,17 @@ svg.cat.ear .earL { animation: ear .25s 3; }
 .catlives { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 8px; font-weight: 700; }
 .catlives svg.tree { width: 44px; height: 40px; }
 .catlives svg.tree.down { transform: rotate(78deg) translate(6px, 4px); filter: saturate(.6); transition: transform .6s; }
+
+/* mini putt */
+.pt-hud { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; color: #cfe3da; font-size: 15px; }
+.pt-hud b { color: #fff; font-size: 18px; }
+.pt-wrap { position: relative; display: flex; justify-content: center; }
+.pt-c { touch-action: none; border-radius: 14px; box-shadow: 0 6px 0 rgba(0,0,0,.2); background: #eaf3f8; }
+.pt-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; background: var(--snow); color: var(--cran); font-family: "Mountains of Christmas", serif; font-weight: 700; font-size: 34px; padding: 6px 22px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.3); transition: opacity .25s, transform .25s; white-space: nowrap; }
+.pt-banner.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.pt-tab { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 8px; table-layout: fixed; }
+.pt-tab th { text-align: left; font-size: 12px; color: var(--mute); width: 3.2em; }
+.pt-tab td { text-align: center; padding: 3px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pt-tab td.under { color: var(--hit); font-weight: 700; }
+.pt-tab td.overp { color: var(--cran); }
+.pt-tab td.par { font-weight: 700; }
