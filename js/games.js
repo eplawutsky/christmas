@@ -8,18 +8,23 @@
   const upper = s => { s = String(s).trim(); return isGreek(s) ? s.toLocaleUpperCase("el").normalize("NFD").replace(/[\u0301\u0342]/g, "").normalize("NFC") : s.toUpperCase(); };
 
   /* ---------- shared on-screen keyboard ---------- */
-  function keyboard(el, onKey, extra) {
-    const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  const LAYOUTS = { en: ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"], el: ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"] };
+  const ALPHA = { en: /^[A-Z]$/, el: /^[Α-Ω]$/ };
+  const langOf = g => g.language || (isGreek(g.answer || "") ? "el" : "en");
+  const wordOf = (w, lang) => upper(w).replace(lang === "el" ? /[^Α-Ω]/g : /[^A-Z]/g, "");
+  function keyboard(el, onKey, extra, lang = "en") {
+    const rows = LAYOUTS[lang];
     el.innerHTML = `<div class="kb">${rows.map((r, i) => `<div class="kr">${i === 2 ? `<button class="wide" data-k="ENTER">${extra || "Enter"}</button>` : ""}${[...r].map(k => `<button data-k="${k}" aria-label="${k}">${k}</button>`).join("")}${i === 2 ? `<button class="wide" data-k="BACK" aria-label="Delete">⌫</button>` : ""}</div>`).join("")}</div>`;
     el.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) onKey(b.dataset.k); });
     return {
       paint(colors) { el.querySelectorAll("button[data-k]").forEach(b => { b.classList.remove("hit", "near", "miss"); if (colors[b.dataset.k]) b.classList.add(colors[b.dataset.k]); }); }
     };
   }
-  function physical(key) {
+  function physical(key, lang = "en") {
     if (key === "Enter") return "ENTER";
     if (key === "Backspace") return "BACK";
-    if (/^[a-zA-Z]$/.test(key)) return key.toUpperCase();
+    const u = key.length === 1 ? upper(key) : "";
+    if (ALPHA[lang].test(u)) return u;
     return null;
   }
 
@@ -35,12 +40,12 @@
     color: "#e6f4ec",
     how: "Type a word and press Enter. Green means right letter, right spot. Gold means the letter is in the word somewhere else. Grey means it isn't in the word.",
     render(el, g, ctx) {
-      const ans = clean(g.answer), L = ans.length, T = g.tries || 6;
+      const lang = langOf(g), ans = wordOf(g.answer, lang), L = ans.length, T = g.tries || 6;
       const st = ctx.state || { guesses: [] };
       let cur = "", over = !!ctx.result;
       el.innerHTML = `<div class="wg" style="grid-template-rows:repeat(${T},auto)">${Array.from({ length: T }, () => `<div class="wr" style="grid-template-columns:repeat(${L},auto)">${"<div class='t'></div>".repeat(L)}</div>`).join("")}</div><div class="msg"></div><div class="kbh"></div>`;
       const rowsEl = el.querySelectorAll(".wr"), msg = $(".msg", el);
-      const kb = keyboard($(".kbh", el), key);
+      const kb = keyboard($(".kbh", el), key, "Enter", lang);
       function draw() {
         const colors = {}, rank = { hit: 3, near: 2, miss: 1 };
         rowsEl.forEach((r, i) => {
@@ -71,13 +76,13 @@
         } else if (cur.length < L) cur += k;
         msg.textContent = ""; draw();
       }
-      ctx.onKey(e => { const k = physical(e.key); if (k) key(k); });
+      ctx.onKey(e => { const k = physical(e.key, lang); if (k) key(k); });
       draw();
     },
     check(g) {
-      const a = clean(g.answer), p = [];
+      const lang = langOf(g), a = wordOf(g.answer, lang), p = [];
       if (a.length < 4 || a.length > 7) p.push("The answer should be 4 to 7 letters.");
-      return { problems: p, preview: `<pre>Answer: ${esc(a)}  (${a.length} letters, ${g.tries || 6} tries)</pre>` };
+      return { problems: p, preview: `<pre>Answer: ${esc(a)}  (${a.length} letters, ${g.tries || 6} tries${lang === "el" ? ", Greek keyboard" : ""})</pre>` };
     }
   };
 

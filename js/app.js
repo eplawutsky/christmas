@@ -10,10 +10,13 @@
   const count = {};
   const BONUS = (H.bonus || []).map(g => {
     const n = count[g.type] = (count[g.type] || 0) + 1;
-    return { ...g, scored: false, num: n, id: g.id || `fun-${g.type}-${n}`, name: g.name || (g.type === "cats" ? TYPE_NAMES.cats : `${TYPE_NAMES[g.type]} #${n}`), endless: g.type === "cats" };
+    return { ...g, scored: false, num: n, own: !!g.name, id: g.id || `fun-${g.type}-${n}`, name: g.name || (g.type === "cats" ? TYPE_NAMES.cats : `${TYPE_NAMES[g.type]} #${n}`), endless: g.type === "cats" };
   });
   const ALL = [...SCORED, ...BONUS];
-  const BONUS_TYPES = [...new Set(BONUS.map(g => g.type))];
+  // Bonus puzzles with their own name get their own card; the rest are grouped by type.
+  const BONUS_TYPES = [...new Set(BONUS.filter(g => !g.own || g.endless).map(g => g.type))];
+  const BONUS_OWN = BONUS.filter(g => g.own && !g.endless);
+  const groupList = t => BONUS.filter(g => g.type === t && (!g.own || g.endless));
   const ls = {
     get(k, d) { try { const v = localStorage.getItem("xh." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem("xh." + k, JSON.stringify(v)); } catch {} },
@@ -90,10 +93,10 @@
     SCORED.forEach(g => { const p = ls.get(pkey(g.id)); if (p && p.result) { total += p.result.points; done++; } });
     const scoredHtml = SCORED.map(g => `<button class="game" data-go="play-${esc(g.id)}">${gameButton(g)}</button>`).join("");
     const bonusHtml = BONUS_TYPES.map(t => {
-      const list = BONUS.filter(g => g.type === t);
+      const list = groupList(t);
       if (t === "cats" || list.length === 1) { const g = list[0]; return `<button class="game" data-go="play-${esc(g.id)}">${gameButton({ ...g, name: g.type === "cats" ? g.name : TYPE_NAMES[t], blurb: g.blurb || TYPE_BLURB[t] }, g.type === "cats" ? { text: "Play" } : null)}</button>`; }
       return `<button class="game" data-go="more-${t}">${gameButton({ type: t, id: "", name: TYPE_MORE[t], blurb: TYPE_BLURB[t] }, { text: `${solvedCount(list)} of ${list.length}`, done: false })}</button>`;
-    }).join("");
+    }).join("") + BONUS_OWN.map(g => `<button class="game" data-go="play-${esc(g.id)}">${gameButton({ ...g, blurb: g.blurb || TYPE_BLURB[g.type].replace("More", "A") })}</button>`).join("");
     app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="linkbtn" id="chg">Not you?</button></div>
       <h3 class="sect">The competition <span>One try each · counts on the leaderboard</span></h3>
@@ -108,7 +111,7 @@
 
   function more(type) {
     if (!me()) return nameCard();
-    const list = BONUS.filter(g => g.type === type);
+    const list = groupList(type);
     if (!list.length) { location.hash = ""; return; }
     app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(TYPE_MORE[type])}</h2></div>
       <p class="how">Just for fun: no scores, and you can replay any of them.</p>
@@ -145,7 +148,7 @@
     const rec = ls.get(key) || { acc: 0, state: null, result: null };
     if (base.endless && !rec.seed) { rec.seed = 1 + Math.floor(Math.random() * 1e9); rec.size = rec.size || base.size || 7; }
     const g = base.endless ? { ...base, seed: rec.seed, size: rec.size } : base;
-    const back = g.scored || g.endless || BONUS.filter(x => x.type === g.type).length < 2 ? "" : "more-" + g.type;
+    const back = g.scored || g.endless || g.own || groupList(g.type).length < 2 ? "" : "more-" + g.type;
     let since = Date.now();
     const elapsed = () => rec.result ? rec.result.seconds : Math.round(rec.acc + (Date.now() - since) / 1000);
     const persist = () => { if (!rec.result) { rec.acc = elapsed(); since = Date.now(); } ls.set(key, rec); };
@@ -185,7 +188,7 @@
 
   function showResult(g, r, isNew, fresh) {
     const el = document.getElementById("res");
-    const sib = BONUS.filter(x => x.type === g.type && !x.endless);
+    const sib = g.scored || g.own ? [] : groupList(g.type).filter(x => !x.endless);
     const next = !g.scored && sib.find(x => x.num > g.num && !(ls.get(pkey(x.id)) || {}).result) || sib.find(x => x !== g && !(ls.get(pkey(x.id)) || {}).result);
     const share = r.share ? `<div class="share">${esc(g.name)}\n${esc(r.share)}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn small alt" id="cp">Copy result</button></div>` : "";
     el.innerHTML = g.scored ? `<div class="card result">
@@ -201,7 +204,7 @@
       <div class="row" style="justify-content:center">
         ${g.endless ? `<button class="btn" id="again">New board</button>` : `${next ? `<button class="btn" id="nextp">Next puzzle</button>` : ""}<button class="btn alt" id="again">Play again</button>`}
         <button class="btn alt" id="nx">Back</button></div></div>`;
-    document.getElementById("nx").addEventListener("click", () => location.hash = g.scored || g.endless || sib.length < 2 ? "" : "more-" + g.type);
+    document.getElementById("nx").addEventListener("click", () => location.hash = g.scored || g.endless || g.own || sib.length < 2 ? "" : "more-" + g.type);
     const ag = document.getElementById("again"); if (ag) ag.addEventListener("click", () => fresh());
     const np = document.getElementById("nextp"); if (np) np.addEventListener("click", () => location.hash = "play-" + next.id);
     const cp = document.getElementById("cp");

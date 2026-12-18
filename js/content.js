@@ -27,6 +27,8 @@
     Bonus puzzles don't need an id.
 
   Puzzle types: "wordguess", "mini", "groups", "search", "cats".
+  Greek works in "wordguess" and "groups" (see the Greek examples
+  in the bonus list).
   Each type's fields are explained on the first example of it below.
 
   Everything below is SAMPLE content. Replace it with your own.
@@ -170,6 +172,30 @@ window.HUB = {
         { level: 2, name: "Hockey words", words: ["PUCK", "STICK", "NET", "ICING"] },
         { level: 3, name: "Card games", words: ["RUMMY", "EUCHRE", "CRIBBAGE", "HEARTS"] },
         { level: 4, name: "___ cracker", words: ["NUT", "FIRE", "SAFE", "WISE"] }
+      ]
+    },
+
+    // GREEK PUZZLES. Type Greek normally, accents included: the games
+    // show it in Greek capitals and a word guess with a Greek answer
+    // automatically gets a Greek keyboard.
+    // Giving a bonus puzzle a "name" gives it its own button on the home
+    // screen. (To make one scored, move it up into the scored list and
+    // give it an id.)
+    {
+      type: "wordguess",
+      name: "Greek Word Guess",
+      blurb: "Μάντεψε τη λέξη! Six tries, Greek keyboard.",
+      answer: "έλατο"
+    },
+    {
+      type: "groups",
+      name: "Greek Four Groups",
+      blurb: "Τέσσερις ομάδες των τεσσάρων.",
+      groups: [
+        { level: 1, name: "Γλυκά των γιορτών", words: ["μελομακάρονα", "κουραμπιέδες", "δίπλες", "βασιλόπιτα"] },
+        { level: 2, name: "Χρώματα", words: ["κόκκινο", "πράσινο", "χρυσό", "άσπρο"] },
+        { level: 3, name: "Χειμωνιάτικος καιρός", words: ["χιόνι", "βροχή", "αέρας", "κρύο"] },
+        { level: 4, name: "Στο δέντρο", words: ["αστέρι", "μπάλα", "λαμπάκια", "γιρλάντα"] }
       ]
     },
 
