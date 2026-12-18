@@ -60,7 +60,7 @@ window.HUB = {
       type: "wordguess",
       name: "Word Guess",
       blurb: "Find the hidden word in six tries.",
-      answer: "CAROL",
+      answer: "TWIST",
       tries: 6
     },
 
