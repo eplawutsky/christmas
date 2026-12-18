@@ -272,3 +272,13 @@ svg.cat.ear .earL { animation: ear .25s 3; }
 .snowfall i { position: absolute; top: -20px; font-style: normal; color: #fff; text-shadow: 0 0 4px #86c5e3; animation: fall 2.6s linear forwards; }
 .snowfall i:nth-child(3n) { color: var(--gold); }
 @keyframes fall { to { transform: translateY(560px) rotate(200deg); opacity: .2; } }
+
+/* wrong cat: ornament knocked off */
+.cg button.oops { background-image: linear-gradient(rgba(179,18,46,.28), rgba(179,18,46,.28)); }
+.cg button.oops svg.cat { animation: fadeout .9s ease-in forwards; }
+@keyframes fadeout { 70% { opacity: 1; } to { opacity: 0; transform: translateY(4px) scale(.8); } }
+.drop { position: absolute; right: 12%; top: 8%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 12%, #b3122e 14%); animation: drop .85s cubic-bezier(.5,0,.9,.5) forwards; z-index: 3; }
+@keyframes drop { 0% { transform: none; } 30% { transform: translate(6px,-6px); } 100% { transform: translate(10px, 90%) rotate(120deg); opacity: 0; } }
+.catlives { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 8px; font-weight: 700; }
+.catlives svg.tree { width: 44px; height: 40px; }
+.catlives svg.tree.down { transform: rotate(78deg) translate(6px, 4px); filter: saturate(.6); transition: transform .6s; }

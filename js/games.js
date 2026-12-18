@@ -422,11 +422,16 @@
   const cats = {
     icon: `<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#c9e8c1"/><rect x="20" y="2" width="18" height="18" rx="2" fill="#fbe0a6"/><g transform="translate(5 18) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g><g transform="translate(20 2) scale(.45)">${CAT.replace(/<\/?svg[^>]*>/g, "")}</g></svg>`,
     color: "#f2f9ee",
-    how: "Put one cat in every row, every column and every coloured patch. Cats never touch each other, not even corner to corner. A circled number shows how many cats touch that square, diagonals included (the circled square itself is always empty). Tap a square once for ✕ (no cat), twice for a cat, and a third time to clear it.",
+    how: "Put one cat in every row, every column and every coloured patch. Cats never touch each other, not even corner to corner. A circled number shows how many cats touch that square, diagonals included (the circled square itself is always empty). Tap a square to mark it ✕ (tap again to remove). Double-tap to place a cat. Careful: a cat in the wrong spot knocks an ornament off the tree, and if all 3 fall, the tree comes down!",
     timed: true,
     render(el, g, ctx) {
       const C = buildC(g), n = C.n, clueMap = new Map(C.clues);
       const st = ctx.state || { m: Array(n * n).fill(0) };
+      const isCat = k => C.cats[Math.floor(k / n)] === k % n;
+      const MAXM = 3;
+      st.miss = st.miss || 0;
+      st.m = st.m.map((v, k) => v === 2 && !isCat(k) ? 0 : v); // only correct cats can stay on the board
+      const TREE = (left) => `<svg viewBox="0 0 64 56" class="tree" aria-hidden="true"><path d="M32 3 52 44H12z" fill="#1f7556"/><path d="M32 3 46 31H18z" fill="#2e8b57"/><rect x="28" y="44" width="8" height="9" fill="#7a4a2a"/><path d="M32 0l1.6 3.4 3.6.4-2.7 2.4.8 3.6L32 8l-3.3 1.8.8-3.6-2.7-2.4 3.6-.4z" fill="#f2b84b"/>${[[24, 34], [36, 24], [41, 39]].map(([x, y], i) => i < left ? `<circle cx="${x}" cy="${y}" r="4" fill="${["#b3122e", "#86c5e3", "#f2b84b"][i]}"/><circle cx="${x - 1.3}" cy="${y - 1.3}" r="1.1" fill="#fff" opacity=".7"/>` : `<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="2 2" opacity=".55"/>`).join("")}</svg>`;
       let over = !!ctx.result;
       el.innerHTML = `<div class="cg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({ length: n * n }, (_, k) => {
           const y = Math.floor(k / n), x = k % n, r = C.regions[k];
@@ -434,10 +439,12 @@
           return `<button data-k="${k}" class="${cls}" style="background-color:${REG[r % REG.length]}" aria-label="row ${y + 1} column ${x + 1}">${clueMap.has(k) ? `<b>${clueMap.get(k)}</b>` : ""}</button>`;
         }).join("")}</div>
         <div class="msg"></div>
+        <div class="lives catlives"></div>
         <div class="row over-hide" style="justify-content:center"><button class="btn small gold" data-a="hint">Hint</button><button class="btn small alt" data-a="clear">Clear board</button><button class="btn small alt" data-a="give">Give up</button></div>`;
       const btns = el.querySelectorAll(".cg button"), msg = $(".msg", el);
       st.hints = st.hints || 0;
       let hint = null; // { k, text }
+      let lastTap = { k: -1, t: 0 }, oopsMsg = "";
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       function sparkle(b) {
         if (calm) return;
@@ -491,27 +498,47 @@
       function draw() {
         const bad = conflicts();
         btns.forEach((b, k) => {
-          if (clueMap.has(k)) return;
+          if (clueMap.has(k) || b.classList.contains("oops")) return;
           const v = over ? (C.cats[Math.floor(k / n)] === k % n ? 2 : st.m[k] === 1 ? 1 : 0) : st.m[k];
           if (b.dataset.v !== String(v)) { b.dataset.v = v; b.innerHTML = v === 2 ? catSVG((Math.floor(k / n) * 3 + (g.seed || 0)) % 5) : v === 1 ? `<span class="x">✕</span>` : ""; }
-          b.classList.toggle("ok", v === 2 && C.cats[Math.floor(k / n)] === k % n);
+          b.classList.toggle("ok", st.m[k] === 2 && isCat(k));
           b.classList.toggle("bad", !over && bad.has(k));
           b.classList.toggle("hintc", !over && !!hint && hint.k === k);
         });
         const placed = st.m.filter(v => v === 2).length;
+        const lv = $(".catlives", el), left = MAXM - st.miss;
+        if (lv.dataset.left !== String(left)) { lv.dataset.left = left; lv.innerHTML = `${TREE(left).replace('class="tree"', left > 0 ? 'class="tree"' : 'class="tree down"')}<span>${left === MAXM ? "Ornaments on the tree: 3" : left > 0 ? `Ornaments left on the tree: ${left}` : "The tree came down!"}</span>`; }
+        if (oopsMsg && !over) { msg.textContent = oopsMsg; return; }
         msg.textContent = over ? "" : hint ? hint.text : bad.size ? "Some cats are breaking the rules." : `${placed} of ${n} cats placed`;
       }
       el.addEventListener("click", e => {
         if (over) return;
         const b = e.target.closest(".cg button");
         if (b) {
-          const k = +b.dataset.k; if (clueMap.has(k)) return;
-          st.m[k] = (st.m[k] + 1) % 3; ctx.save(st);
-          if (hint && (hint.k !== k || st.m[k] === 2 || st.m[k] === 0)) hint = null;
-          draw();
-          if (st.m[k] === 2 && C.cats[Math.floor(k / n)] === k % n) sparkle(b);
+          const k = +b.dataset.k; if (clueMap.has(k) || st.m[k] === 2 || b.classList.contains("oops")) return;
+          const now = Date.now(), dbl = lastTap.k === k && now - lastTap.t < 380;
+          oopsMsg = "";
+          if (!dbl) {
+            // single tap: ✕ on / off right away (undone if this turns out to be a double-tap)
+            lastTap = { k, t: now, prev: st.m[k] };
+            st.m[k] = st.m[k] === 1 ? 0 : 1; ctx.save(st);
+            if (hint && hint.k !== k) hint = null;
+            draw(); return;
+          }
+          lastTap = { k: -1, t: 0 };
+          if (isCat(k)) {
+            st.m[k] = 2; ctx.save(st); hint = null; draw(); sparkle(b);
+          } else {
+            st.m[k] = 1; st.miss++; ctx.save(st); hint = null;
+            oopsMsg = st.miss >= MAXM ? "Crash! The cats knocked the whole tree over." : ["No cat napping there… and whoops, one just knocked an ornament off the tree!", "Not there either! Another ornament hits the floor.", ""][st.miss - 1];
+            b.classList.add("oops"); b.dataset.v = "oops"; b.innerHTML = catSVG(1).replace('class="cat"', 'class="cat swipe"') + `<span class="drop"></span>`;
+            setTimeout(() => { b.classList.remove("oops"); b.dataset.v = ""; draw(); }, 900);
+            draw();
+            if (st.miss >= MAXM) { over = true; setTimeout(() => { draw(); ctx.finish({ points: 0, solved: false, detail: `${st.m.filter(v => v === 2).length} of ${n} cats found before the tree came down`, share: `Hidden cats: the tree came down 🎄💥`, reveal: "Here's where the cats were napping." }); }, 950); }
+            return;
+          }
           const ok = C.cats.every((x, y) => st.m[y * n + x] === 2) && st.m.filter(v => v === 2).length === n;
-          if (ok) { over = true; draw(); snow(); const s = ctx.elapsed(); ctx.finish({ points: Math.max(20, 60 - Math.floor(s / 15)), solved: true, detail: ctx.fmt(s) + (st.hints ? `, ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""), share: `All ${n} cats found in ${ctx.fmt(s)}${st.hints ? ` with ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""} 🐈` }); }
+          if (ok) { over = true; draw(); snow(); const s = ctx.elapsed(); ctx.finish({ points: Math.max(20, 60 - Math.floor(s / 15)), solved: true, detail: ctx.fmt(s) + (st.hints ? `, ${st.hints} hint${st.hints > 1 ? "s" : ""}` : "") + `, ${MAXM - st.miss} of ${MAXM} ornaments still on the tree`, share: `All ${n} cats found in ${ctx.fmt(s)}${st.hints ? ` with ${st.hints} hint${st.hints > 1 ? "s" : ""}` : ""} 🐈` }); }
           return;
         }
         const a = e.target.closest("[data-a]"); if (!a) return;
