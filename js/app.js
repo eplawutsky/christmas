@@ -1,0 +1,188 @@
+/* Hub: player name, menu, progress, scores, leaderboard, checker. */
+(function () {
+  const H = window.HUB, GAMES = window.GAMES, esc = window.esc;
+  const app = document.getElementById("app");
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem("xh." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("xh." + k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem("xh." + k); } catch {} }
+  };
+  let device = ls.get("device");
+  if (!device) { device = Math.random().toString(36).slice(2, 10); ls.set("device", device); }
+  const me = () => ls.get("name", "");
+  const pkey = id => "p." + me().toLowerCase() + "." + id;
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
+
+  /* ---------- scores ---------- */
+  function queue() { return ls.get("pending", []); }
+  async function flush() {
+    if (!H.scoresUrl) return;
+    const q = queue(); if (!q.length) return;
+    const left = [];
+    for (const item of q) {
+      try {
+        const r = await fetch(H.scoresUrl, { method: "POST", body: JSON.stringify(item) });
+        const j = await r.json(); if (!j.ok) throw 0;
+      } catch { left.push(item); }
+    }
+    ls.set("pending", left);
+    return left.length === 0;
+  }
+  async function board() {
+    if (!H.scoresUrl) return null;
+    const r = await fetch(H.scoresUrl + (H.scoresUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+    return r.json();
+  }
+  function localBoard() {
+    const games = {}; let total = 0;
+    H.games.forEach(g => { const p = ls.get(pkey(g.id)); if (p && p.result) { games[g.id] = p.result.points; total += p.result.points; } });
+    return { players: me() ? [{ name: me(), total, games }] : [] };
+  }
+
+  /* ---------- views ---------- */
+  let cleanups = [], keyHandler = null, tick = null;
+  addEventListener("keydown", e => { if (keyHandler && !e.metaKey && !e.ctrlKey && document.activeElement.tagName !== "INPUT") keyHandler(e); });
+  function reset() { cleanups.forEach(f => f()); cleanups = []; keyHandler = null; clearInterval(tick); document.body.classList.remove("tv"); }
+
+  function nameCard(again) {
+    app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
+      <form class="card" id="nf"><h2>${again ? "Who's playing?" : "Welcome!"}</h2>
+      <p>Type your first name so your scores land in the right place.</p>
+      <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="Your name" value="${esc(me())}">
+      <div class="row" style="margin-top:14px"><button class="btn" type="submit">Let's play</button></div></form>`;
+    const f = document.getElementById("nf");
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = document.getElementById("name").value.trim().replace(/\s+/g, " ");
+      if (!v) return;
+      ls.set("name", v); location.hash = ""; route();
+    });
+  }
+
+  function iconFor(g) { const G = GAMES[g.type]; return `<div class="ic" style="background:${G.color}">${G.icon}</div>`; }
+
+  async function home() {
+    if (!me()) return nameCard();
+    let total = 0, done = 0;
+    const list = H.games.map(g => {
+      const p = ls.get(pkey(g.id)), res = p && p.result;
+      if (res) { total += res.points; done++; }
+      const status = res ? `<span class="st done">${res.points} pts</span>` : p ? `<span class="st play">Resume</span>` : `<span class="st play">Play</span>`;
+      return `<button class="game" data-id="${esc(g.id)}">${iconFor(g)}<div><strong>${esc(g.name)}</strong><span class="bl">${esc(g.blurb || "")}</span></div>${status}</button>`;
+    }).join("");
+    app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
+      <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="linkbtn" id="chg">Not you?</button></div>
+      <div class="games">${list}</div>
+      <div class="total">${done} of ${H.games.length} played<b>${total} points</b></div>
+      <div class="card"><div class="row"><h2 class="grow">Leaderboard</h2><a class="linkbtn" href="#board">TV view</a></div><div id="lb"><p class="note">Loading…</p></div></div>`;
+    app.querySelectorAll(".game").forEach(b => b.addEventListener("click", () => location.hash = "play-" + b.dataset.id));
+    document.getElementById("chg").addEventListener("click", () => nameCard(true));
+    flush().finally(() => drawBoard(document.getElementById("lb"), false));
+  }
+
+  async function drawBoard(el, tv) {
+    if (!el) return;
+    let data, note = "";
+    try { data = await board(); } catch { data = null; note = "Couldn't reach the shared scoreboard. Showing scores from this device only."; }
+    if (!data) { data = localBoard(); if (!H.scoresUrl) note = "Shared scores aren't switched on yet, so this shows this device only."; }
+    if (!el.isConnected) return;
+    const players = (data.players || []).slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+    if (!players.length) { el.innerHTML = `<p class="note">No scores yet. Be the first!</p>`; return; }
+    let rank = 0, prev = null;
+    const rows = players.map((p, i) => { if (p.total !== prev) { rank = i + 1; prev = p.total; } return `<tr class="${p.name.toLowerCase() === me().toLowerCase() && !tv ? "me" : ""}"><td class="rank">${rank}</td><td>${esc(p.name)}</td>${H.games.map(g => `<td class="n gcol">${p.games && p.games[g.id] != null ? esc(p.games[g.id]) : "–"}</td>`).join("")}<td class="n"><b>${esc(p.total)}</b></td></tr>`; }).join("");
+    el.innerHTML = `<table class="board"><thead><tr><th></th><th>Player</th>${H.games.map(g => `<th class="n gcol">${esc(g.name)}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>${note ? `<p class="note">${esc(note)}</p>` : ""}`;
+  }
+
+  function tvBoard() {
+    document.body.classList.add("tv");
+    app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">Live leaderboard · updates every 20 seconds</p><div class="card"><div id="lb"><p class="note">Loading…</p></div></div><p style="text-align:center"><a href="#">Back to puzzles</a></p>`;
+    const el = document.getElementById("lb");
+    drawBoard(el, true); tick = setInterval(() => drawBoard(el, true), 20000);
+  }
+
+  function play(id) {
+    if (!me()) return nameCard();
+    const g = H.games.find(x => x.id === id), G = g && GAMES[g.type];
+    if (!G) { location.hash = ""; return; }
+    const key = pkey(g.id);
+    const rec = ls.get(key) || { acc: 0, state: null, result: null };
+    let since = Date.now();
+    const elapsed = () => rec.result ? rec.result.seconds : Math.round(rec.acc + (Date.now() - since) / 1000);
+    const persist = () => { if (!rec.result) { rec.acc = elapsed(); since = Date.now(); } ls.set(key, rec); };
+    ls.set(key, rec);
+    app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(g.name)}</h2>${G.timed ? `<span class="timer" id="tm"></span>` : ""}</div>
+      <p class="how">${esc(G.how)}</p><div id="gm"></div><div id="res"></div>`;
+    document.getElementById("bk").addEventListener("click", () => { location.hash = ""; });
+    const tm = document.getElementById("tm");
+    if (tm) { const t = () => tm.textContent = fmt(elapsed()); t(); tick = setInterval(t, 1000); }
+    const vis = () => { if (document.hidden) persist(); else since = Date.now(); };
+    document.addEventListener("visibilitychange", vis);
+    cleanups.push(() => { document.removeEventListener("visibilitychange", vis); persist(); });
+    const ctx = {
+      state: rec.state, result: rec.result, fmt, elapsed, toast,
+      save(s) { rec.state = s; persist(); },
+      onKey(f) { keyHandler = f; },
+      cleanup(f) { cleanups.push(f); },
+      finish(r) {
+        if (rec.result) return;
+        r.seconds = elapsed(); rec.result = r; ls.set(key, rec); clearInterval(tick);
+        if (tm) tm.textContent = fmt(r.seconds);
+        const q = queue(); q.push({ name: me(), device, game: g.id, points: r.points, solved: !!r.solved, detail: r.detail || "", seconds: r.seconds }); ls.set("pending", q);
+        document.getElementById("gm").classList.add("finished");
+        showResult(g, r, true);
+        flush().then(ok => { const s = document.getElementById("sync"); if (s && H.scoresUrl) s.textContent = ok ? "Score saved to the leaderboard ✓" : "Score saved on this phone; it will reach the leaderboard when you're back online."; });
+      }
+    };
+    G.render(document.getElementById("gm"), g, ctx);
+    if (rec.result) { document.getElementById("gm").classList.add("finished"); showResult(g, rec.result, false); }
+  }
+
+  function showResult(g, r, fresh) {
+    const el = document.getElementById("res");
+    el.innerHTML = `<div class="card result">
+      <h2>${r.solved ? "Well done!" : "Nice try!"}</h2>
+      <div class="big">${esc(r.points)} pts</div>
+      <p>${esc(r.detail || "")}${r.reveal ? `<br>${esc(r.reveal)}` : ""}</p>
+      ${r.share ? `<div class="share">${esc(g.name)}\n${esc(r.share)}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn small alt" id="cp">Copy result</button></div>` : ""}
+      <p class="note" id="sync">${H.scoresUrl ? (fresh ? "Saving score…" : "") : ""}</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="nx">Back to puzzles</button></div></div>`;
+    document.getElementById("nx").addEventListener("click", () => location.hash = "");
+    const cp = document.getElementById("cp");
+    if (cp) cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText(`${g.name}\n${r.share}`); toast("Copied!"); } catch { toast("Couldn't copy on this device"); } });
+    if (fresh) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+  }
+
+  function checkPage() {
+    app.innerHTML = `<h1>Puzzle check</h1><p class="sub">Only for you, the puzzle maker. Red means something needs fixing.</p>` + H.games.map(g => {
+      const G = GAMES[g.type];
+      if (!G) return `<div class="card chk"><h3>${esc(g.name || g.id)}</h3><p class="err">Unknown type "${esc(g.type)}".</p></div>`;
+      let c; try { c = G.check(g); } catch (e) { c = { problems: ["Couldn't read this puzzle: " + e.message], preview: "" }; }
+      const dupId = H.games.filter(x => x.id === g.id).length > 1;
+      if (dupId) c.problems.push(`Another game also uses the id "${g.id}".`);
+      return `<div class="card chk"><h3>${esc(g.name)} <small class="note">(${esc(g.id)})</small></h3>${c.problems.length ? c.problems.map(p => `<p class="err">${esc(p)}</p>`).join("") : `<p class="ok">Looks good ✓</p>`}${c.preview}</div>`;
+    }).join("") + `<div class="card chk"><h3>Leaderboard</h3>${H.scoresUrl ? `<p id="sc">Testing connection…</p>` : `<p class="err">No scoresUrl set, so scores stay on each phone.</p>`}</div>
+      <div class="card chk"><h3>Start fresh on this device</h3><p>Clears the name and every game played on this phone or tablet (useful after a dry run). It doesn't touch the Google Sheet.</p><button class="btn" id="wipe">Clear this device</button></div><p style="text-align:center"><a href="#">Back to puzzles</a></p>`;
+    const sc = document.getElementById("sc");
+    if (sc) board().then(d => sc.innerHTML = `<span class="ok">Connected ✓</span> ${esc((d.players || []).length)} player(s) on the board so far.`).catch(() => sc.innerHTML = `<span class="err">Couldn't reach the Google Sheet. Check the address and that the script is deployed for "Anyone".</span>`);
+    document.getElementById("wipe").addEventListener("click", e => {
+      const b = e.target;
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to clear everything"; return; }
+      try { Object.keys(localStorage).filter(k => k.startsWith("xh.")).forEach(k => localStorage.removeItem(k)); } catch {}
+      toast("Cleared"); location.hash = "";
+    });
+  }
+
+  function route() {
+    reset();
+    const h = location.hash.slice(1);
+    if (h.startsWith("play-")) play(h.slice(5));
+    else if (h === "board") tvBoard();
+    else if (h === "check") checkPage();
+    else home();
+    scrollTo(0, 0);
+  }
+  addEventListener("hashchange", route);
+  addEventListener("online", flush);
+  route();
+})();

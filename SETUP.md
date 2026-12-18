@@ -1,0 +1,54 @@
+# Christmas Puzzle Hub: setup guide
+
+Everything lives in two folders:
+
+- `site/` is the web page (games, styling, and **`site/js/content.js`, the only file you edit for puzzles**).
+- `apps-script/Code.gs` is the little script that turns a Google Sheet into the shared leaderboard.
+
+## 1. Make the leaderboard Sheet (about 10 minutes)
+
+1. Go to sheets.new and name the sheet something like "Christmas scores".
+2. Open **Extensions > Apps Script**. Delete what's there and paste in all of `apps-script/Code.gs`. Click Save.
+3. Click **Deploy > New deployment**. Click the gear next to "Select type" and pick **Web app**.
+   - Description: anything
+   - Execute as: **Me**
+   - Who has access: **Anyone** (this is what lets players skip logging in)
+4. Click **Deploy**, then **Authorize access** and allow it. Google will warn that the app isn't verified, because it's your own script: choose Advanced > Go to (project name).
+5. Copy the **Web app URL** (it ends in `/exec`).
+6. Paste it into `site/js/content.js` as `scoresUrl: "https://script.google.com/macros/s/…/exec",`
+
+A "Scores" tab appears in the Sheet on the first finished puzzle. Only each person's first result per puzzle counts. You can edit a Points cell to correct a score, or delete rows to reset.
+
+If you ever change `Code.gs`, use **Deploy > Manage deployments > Edit (pencil) > Version: New version** so the URL stays the same.
+
+## 2. Put the site online with GitHub Pages
+
+The site needs to be a GitHub repository with Pages switched on. Claude can do this part for you once GitHub is connected; otherwise:
+
+1. Create a free account at github.com, then a new **public** repository called `christmas`.
+2. On the repository page, choose **Add file > Upload files** and drag in everything inside the `site` folder (`index.html` plus the `css` and `js` folders). Commit.
+3. Go to **Settings > Pages**, set Source to **Deploy from a branch**, branch **main**, folder **/ (root)**, and Save.
+4. After a minute the site is live at `https://<your-username>.github.io/christmas/`.
+
+Note: a public repository means someone who found it could read the answers in `content.js`. Nobody will go looking, but don't link the repository itself to the family; share only the game address.
+
+## 3. Check your puzzles
+
+Open `https://<your-username>.github.io/christmas/#check`. It shows each puzzle solved, lists anything that needs fixing in red, and tests the leaderboard connection.
+
+## 4. On Christmas Day
+
+- Turn the game address into a QR code (any free QR generator) and print it or put it on the TV.
+- Put `…/christmas/#board` on a TV or laptop for a live leaderboard that refreshes every 20 seconds.
+- Each player types their first name once. Two people can share a tablet: tap "Not you?" to switch players.
+- After your own dry run, open `#check` and tap **Clear this device**, and delete the test rows in the Sheet.
+
+## Scoring (60 points max per puzzle, 300 total)
+
+| Puzzle | Points |
+|---|---|
+| Word guess | 60 if solved in 1 guess, minus 10 per extra guess; 0 if not solved |
+| Mini crossword | 60 minus 1 per 10 seconds, minus 5 per "Check letters"; at least 20 if solved; 0 if given up |
+| Four groups | 10 per group found, plus 5 per unused mistake if all four are found |
+| Theme search | 60 minus 10 per hint, at least 20; 0 if given up |
+| Hidden cats | 60 minus 1 per 15 seconds, at least 20; 0 if given up |
