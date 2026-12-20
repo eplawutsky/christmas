@@ -105,16 +105,16 @@ window.HUB = {
     //   Exactly four words per group, all 16 different.
     // ---------------------------------------------------------
     {
-      id: "groups-2026",
+      id: "groups-final",
       type: "groups",
       name: "Four Groups",
       blurb: "Sort sixteen words into four sets of four.",
       mistakes: 4,
       groups: [
-        { level: 1, name: "On the dinner table", words: ["TURKEY", "STUFFING", "GRAVY", "PUDDING"] },
-        { level: 2, name: "Santa's reindeer", words: ["COMET", "CUPID", "BLITZEN", "VIXEN"] },
-        { level: 3, name: "___ bell", words: ["JINGLE", "SLEIGH", "DOOR", "BLUE"] },
-        { level: 4, name: "___ light", words: ["CANDLE", "MOON", "STAR", "FLASH"] }
+        { level: 1, name: "Star Wars characters", words: ["LEIA", "LANDO", "YODA", "FINN"] },
+        { level: 2, name: "Toronto streets", words: ["JOHN", "KING", "QUEEN", "DUNDAS"] },
+        { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
+        { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
       ]
     },
 
@@ -226,10 +226,10 @@ window.HUB = {
     {
       type: "groups",
       groups: [
-        { level: 1, name: "Star Wars characters", words: ["LEIA", "LANDO", "YODA", "FINN"] },
-        { level: 2, name: "Toronto streets", words: ["JOHN", "KING", "QUEEN", "DUNDAS"] },
-        { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
-        { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
+        { level: 1, name: "On the dinner table", words: ["TURKEY", "STUFFING", "GRAVY", "PUDDING"] },
+        { level: 2, name: "Santa's reindeer", words: ["COMET", "CUPID", "BLITZEN", "VIXEN"] },
+        { level: 3, name: "___ bell", words: ["JINGLE", "SLEIGH", "DOOR", "BLUE"] },
+        { level: 4, name: "___ light", words: ["CANDLE", "MOON", "STAR", "FLASH"] }
       ]
     },
 
