@@ -294,142 +294,166 @@ window.HUB = {
     {
       type: "mini",
       grid: [
-        "BLOW",
-        "LINE",
-        "EVEN",
-        "WEST"
+        "THIN",
+        "HIDE",
+        "AREA",
+        "TEAR"
       ],
       across: {
-        BLOW: "Puff out birthday candles",
-        LINE: "Queue at the mall",
-        EVEN: "Like 2, 4 or 6",
-        WEST: "Opposite of east"
+        THIN: "Not thick",
+        HIDE: "Keep out of sight, like presents before Christmas",
+        AREA: "Length times width",
+        TEAR: "Rip in the wrapping paper"
       },
       down: {
-        BLEW: "Puffed, as the wind did",
-        LIVE: "Not recorded",
-        ONES: "Singles, in money",
-        WENT: "Left"
+        THAT: "Not this",
+        HIRE: "Take on, as staff",
+        IDEA: "Bright thought",
+        NEAR: "Close by"
       }
     },
     {
       type: "mini",
       grid: [
-        "#SAID",
-        "PANDA",
-        "ANGER",
-        "STEAK",
-        "TALL#"
+        "##FEW",
+        "STOLE",
+        "HOUSE",
+        "OWNED",
+        "END##"
       ],
       across: {
-        SAID: "Spoke",
-        PANDA: "Black-and-white bear",
-        ANGER: "Rage",
-        STEAK: "T-bone, for one",
-        TALL: "Like a giraffe"
+        FEW: "Not many",
+        STOLE: "How the Grinch took Christmas",
+        HOUSE: "Home",
+        OWNED: "Had",
+        END: "Finish"
       },
       down: {
-        PAST: "Ghost of Christmas ___",
-        SANTA: "Visitor on Christmas Eve",
-        ANGEL: "Heavenly messenger",
-        IDEAL: "Perfect",
-        DARK: "Like December at 5 p.m."
+        SHOE: "It goes on a foot",
+        TOWN: "Small city",
+        FOUND: "Located",
+        ELSE: "Or ___!",
+        WEED: "Garden pest"
       }
     },
     {
       type: "mini",
       grid: [
-        "#SHOW",
+        "##MOM",
+        "ABOVE",
+        "LEVEL",
+        "SAINT",
+        "ONE##"
+      ],
+      across: {
+        MOM: "Mother",
+        ABOVE: "Overhead",
+        LEVEL: "Flat and even",
+        SAINT: "Nicholas, for one",
+        ONE: "Number of Rudolphs"
+      },
+      down: {
+        ALSO: "Too",
+        BEAN: "Jelly ___",
+        MOVIE: "Holiday film night pick",
+        OVEN: "Where the turkey roasts",
+        MELT: "What a snowman does in spring"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "##BET",
+        "GRAVE",
+        "ROSES",
+        "ALERT",
+        "BED##"
+      ],
+      across: {
+        BET: "Wager",
+        GRAVE: "Serious",
+        ROSES: "Red flowers",
+        ALERT: "Wide awake",
+        BED: "Where kids can't sleep on Christmas Eve"
+      },
+      down: {
+        GRAB: "Snatch",
+        ROLE: "Part in a play",
+        BASED: "Founded (on)",
+        EVER: "At any time",
+        TEST: "Trial run"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "##WON",
+        "CRANE",
+        "LANCE",
+        "ACTED",
+        "YES##"
+      ],
+      across: {
+        WON: "Came first",
+        CRANE: "Tall bird, or construction machine",
+        LANCE: "Knight's weapon",
+        ACTED: "Played a part",
+        YES: "Opposite of no"
+      },
+      down: {
+        CLAY: "Pottery material",
+        RACE: "Run against the clock",
+        WANTS: "Christmas list items",
+        ONCE: "___ upon a time",
+        NEED: "Must-have"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "#SHOT",
         "SHAPE",
         "EATEN",
         "EVENT",
         "MESS#"
       ],
       across: {
-        SHOW: "Reveal",
-        SHAPE: "Star or circle, for example",
-        EATEN: "All gone, like the shortbread",
+        SHOT: "Hockey attempt at the net",
+        SHAPE: "Cookie-cutter outline",
+        EATEN: "Like the last butter tart",
         EVENT: "Happening",
-        MESS: "The living room after the gifts are opened"
+        MESS: "The living room after the presents"
       },
       down: {
         SEEM: "Appear",
         SHAVE: "Something Santa never does",
         HATES: "Detests",
         OPENS: "Unwraps",
-        WENT: "Took off"
+        TENT: "Camping shelter"
       }
     },
     {
       type: "mini",
       grid: [
-        "#BEST",
-        "TRACE",
-        "HATES",
-        "EVENT",
-        "NONE#"
+        "#HATS",
+        "METRO",
+        "ALTAR",
+        "SLICE",
+        "SOCK#"
       ],
       across: {
-        BEST: "All the ___! (card sign-off)",
-        TRACE: "Copy by drawing over",
-        HATES: "Can't stand",
-        EVENT: "Occasion",
-        NONE: "Zero"
+        HATS: "Toques, e.g.",
+        METRO: "Montreal subway",
+        ALTAR: "Where vows are said",
+        SLICE: "Piece of pie",
+        SOCK: "It can stand in for a stocking"
       },
       down: {
-        THEN: "Back ___ (in the old days)",
-        BRAVO: "Shout at the end of a play",
-        EATEN: "Like Santa's cookies by morning",
-        SCENE: "Nativity ___",
-        TEST: "Exam"
-      }
-    },
-    {
-      type: "mini",
-      grid: [
-        "#SWAN",
-        "THOSE",
-        "HORSE",
-        "ARMED",
-        "TEST#"
-      ],
-      across: {
-        SWAN: "Seven of them are a-swimming",
-        THOSE: "Not these",
-        HORSE: "It might pull a sleigh",
-        ARMED: "Ready to go off, like a burglar alarm",
-        TEST: "Driving ___"
-      },
-      down: {
-        THAT: "This one's partner",
-        SHORE: "Where the sea meets the land",
-        WORMS: "Robin's catch",
-        ASSET: "Something of value",
-        NEED: "Must have"
-      }
-    },
-    {
-      type: "mini",
-      grid: [
-        "#STEW",
-        "STOVE",
-        "TAKEN",
-        "AGENT",
-        "RENT#"
-      ],
-      across: {
-        STEW: "Fret, or a slow-cooked dish",
-        STOVE: "Where the gravy simmers",
-        TAKEN: "Spoken for, as a seat",
-        AGENT: "Double ___ (spy)",
-        RENT: "Torn, or a monthly payment"
-      },
-      down: {
-        STAR: "It guided the wise men",
-        STAGE: "Theatre platform",
-        TOKEN: "Small sign of thanks",
-        EVENT: "Main ___",
-        WENT: "Headed off"
+        MASS: "Midnight ___ on Christmas Eve",
+        HELLO: "Greeting at the door",
+        ATTIC: "Where the decorations live all year",
+        TRACK: "Follow, like NORAD does with Santa",
+        SORE: "Achy after shovelling"
       }
     },
     {
@@ -454,30 +478,6 @@ window.HUB = {
         LEADS: "Takes the front",
         ASSET: "Plus on a balance sheet",
         SHED: "Lose, as a dog does its fur"
-      }
-    },
-    {
-      type: "mini",
-      grid: [
-        "#SLAP",
-        "SCALE",
-        "EERIE",
-        "ANGEL",
-        "TEEN#"
-      ],
-      across: {
-        SLAP: "Kind of shot in hockey",
-        SCALE: "It may deliver bad news on Boxing Day",
-        EERIE: "Spooky",
-        ANGEL: "Snow ___ (made lying down)",
-        TEEN: "Grandchild in high school, likely"
-      },
-      down: {
-        SEAT: "Place at the dinner table",
-        SCENE: "Make a ___ (cause a fuss)",
-        LARGE: "Size above medium",
-        ALIEN: "Visitor from outer space",
-        PEEL: "Orange's outer layer"
       }
     },
     {
