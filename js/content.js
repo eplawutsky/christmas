@@ -56,11 +56,11 @@ window.HUB = {
     //   answer is always accepted.
     // ---------------------------------------------------------
     {
-      id: "word-2026",
+      id: "word-final",
       type: "wordguess",
       name: "Word Guess",
       blurb: "Find the hidden word in six tries.",
-      answer: "TWIST",
+      answer: "SCARF",
       tries: 6
     },
 
@@ -163,6 +163,20 @@ window.HUB = {
     { type: "wordguess", answer: "SANDY" },
     { type: "wordguess", answer: "VIXEN" },
     { type: "wordguess", answer: "HOCKEY" },
+    { type: "wordguess", answer: "TWIST" },
+    { type: "wordguess", answer: "JOLLY" },
+    { type: "wordguess", answer: "FUDGE" },
+    { type: "wordguess", answer: "GLAZE" },
+    { type: "wordguess", answer: "SKATE" },
+    { type: "wordguess", answer: "MYRRH" },
+    { type: "wordguess", answer: "FJORD" },
+    { type: "wordguess", answer: "KAZOO" },
+    { type: "wordguess", answer: "PIXIE" },
+    { type: "wordguess", answer: "GAUDY" },
+    { type: "wordguess", answer: "SOOTY" },
+    { type: "wordguess", answer: "TWIRL" },
+    { type: "wordguess", answer: "CIDER" },
+    { type: "wordguess", answer: "ROAST" },
 
 
 
