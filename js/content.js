@@ -223,8 +223,16 @@ window.HUB = {
        { level: 4, name: "Canadian Prov. Abbrs.", words: ["ON", "NB", "PE", "QC"] }
       ]
     },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Star Wars characters", words: ["LEIA", "LANDO", "YODA", "FINN"] },
+        { level: 2, name: "Toronto streets", words: ["JOHN", "KING", "QUEEN", "DUNDAS"] },
+        { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
+        { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
+      ]
+    },
 
-    
     // Extra theme searches (letters must total 48)
     { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
     { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
