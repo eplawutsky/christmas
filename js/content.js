@@ -190,7 +190,7 @@ window.HUB = {
     {
       type: "groups",
       groups: [
-        { level: 1, name: "Snow___", words: ["MAN", "BALL", "FLAKE", "STORM"] },
+        { level: 1, name: "Winter sports", words: ["SKIING", "SKATING", "CURLING", "SLEDDING"] },
         { level: 2, name: "Gift wrap supplies", words: ["TAPE", "RIBBON", "BOW", "PAPER"] },
         { level: 3, name: "Evergreens", words: ["FIR", "SPRUCE", "PINE", "CEDAR"] },
         { level: 4, name: "Hidden ICE", words: ["NOTICE", "PRICE", "JUICE", "OFFICE"] }
@@ -637,7 +637,7 @@ window.HUB = {
       groups: [
         { level: 1, name: "Ανδρικά ονόματα", words: ["Γιώργος", "Νίκος", "Κώστας", "Γιάννης"] },
         { level: 2, name: "Νομίσματα", words: ["δραχμή", "ευρώ", "λεπτό", "οβολός"] },
-        { level: 3, name: "Θεοί του Ολύμπου", words: ["Ποσειδώνας", "Ήφαιστος", "Διόνυσος", "Δήμητρα"] },
+        { level: 3, name: "Εργαλεία", words: ["σφυρί", "κατσαβίδι", "πριόνι", "τσεκούρι"] },
         { level: 4, name: "Πλανήτες", words: ["Ερμής", "Αφροδίτη", "Άρης", "Κρόνος"] }
       ]
     }
