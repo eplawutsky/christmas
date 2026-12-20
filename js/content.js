@@ -126,13 +126,13 @@ window.HUB = {
     //   #check shows the current total. "seed" shuffles the layout.
     // ---------------------------------------------------------
     {
-      id: "search-2026",
+      id: "search-family",
       type: "search",
       name: "Theme Search",
       blurb: "Trace the hidden theme words. Every letter counts.",
-      clue: "Trim the tree",
-      spanner: "DECORATE",
-      words: ["TINSEL", "LIGHTS", "GARLAND", "ANGEL", "STAR", "BAUBLE", "RIBBON"],
+      clue: "Who's at the table?",
+      spanner: "OURGUESTS",
+      words: ["DANNY", "TALIA", "SUMMER", "SIMON", "MARY", "MICHELLE", "STEVEN"],
       seed: 7
     }
   ],
@@ -402,6 +402,7 @@ window.HUB = {
     },
 
     // Extra theme searches (letters must total 48)
+    { type: "search", clue: "Trim the tree", spanner: "DECORATE", words: ["TINSEL", "LIGHTS", "GARLAND", "ANGEL", "STAR", "BAUBLE", "RIBBON"], seed: 7 },
     { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
     { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
     { type: "search", clue: "Pass the plates", spanner: "CRANBERRY", words: ["TURKEY", "GRAVY", "STUFFING", "CARROTS", "PUDDING", "TRIFLE"], seed: 1 },
