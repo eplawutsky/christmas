@@ -143,7 +143,6 @@ window.HUB = {
   // Only the fields that make the puzzle are needed here.
   // "name" is optional; puzzles are numbered automatically.
   bonus: [
-
     // HIDDEN CATS: endless logic puzzles, a fresh board every time.
     // size is the starting size (6, 7 or 8); players can switch.
     { type: "cats", size: 7 },
@@ -178,11 +177,16 @@ window.HUB = {
     { type: "wordguess", answer: "CIDER" },
     { type: "wordguess", answer: "ROAST" },
 
-
-
-
-
-    // Extra four groups
+    // Extra four groups, easiest (#1) to hardest (#10)
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "On the dinner table", words: ["TURKEY", "STUFFING", "GRAVY", "PUDDING"] },
+        { level: 2, name: "Santa's reindeer", words: ["COMET", "CUPID", "BLITZEN", "VIXEN"] },
+        { level: 3, name: "___ bell", words: ["JINGLE", "SLEIGH", "DOOR", "BLUE"] },
+        { level: 4, name: "___ light", words: ["CANDLE", "MOON", "STAR", "FLASH"] }
+      ]
+    },
     {
       type: "groups",
       groups: [
@@ -195,10 +199,46 @@ window.HUB = {
     {
       type: "groups",
       groups: [
+        { level: 1, name: "Breakfast foods", words: ["TOAST", "PANCAKE", "BACON", "CEREAL"] },
+        { level: 2, name: "Farm animals", words: ["COW", "PIG", "HORSE", "SHEEP"] },
+        { level: 3, name: "Card suits", words: ["HEART", "SPADE", "CLUB", "DIAMOND"] },
+        { level: 4, name: "___ cream", words: ["ICE", "SOUR", "SHAVING", "WHIPPED"] }
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
         { level: 1, name: "Hot drinks", words: ["COCOA", "CIDER", "TEA", "EGGNOG"] },
         { level: 2, name: "Hockey words", words: ["PUCK", "STICK", "NET", "ICING"] },
         { level: 3, name: "Card games", words: ["RUMMY", "EUCHRE", "CRIBBAGE", "HEARTS"] },
         { level: 4, name: "___ cracker", words: ["NUT", "FIRE", "SAFE", "WISE"] }
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Words in Christmas Movies", words: ["WONDERFUL", "HOME", "ELF", "MIRACLE"] },
+        { level: 2, name: "Things you hang", words: ["STOCKING", "WREATH", "MISTLETOE", "ORNAMENT"] },
+        { level: 3, name: "Charlie Brown Characters", words: ["LUCY", "LINUS", "SNOOPY", "WOODSTOCK"] },
+        { level: 4, name: "Cartoon Dogs", words: ["PLUTO", "ODIE", "ASTRO", "SCOOBY"] }      
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Musical instruments", words: ["VIOLIN", "DRUM", "FLUTE", "HARP"] },
+        { level: 2, name: "Kitchen appliances", words: ["TOASTER", "BLENDER", "KETTLE", "OVEN"] },
+        { level: 3, name: "Things with keys", words: ["PIANO", "LOCK", "KEYBOARD", "MAP"] },
+        { level: 4, name: "Hidden animals", words: ["SCATTER", "BEARD", "COWARD", "PLANTS"] }
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Star Wars characters", words: ["LEIA", "LANDO", "YODA", "FINN"] },
+        { level: 2, name: "Toronto streets", words: ["JOHN", "KING", "QUEEN", "DUNDAS"] },
+        { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
+        { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
       ]
     },
     {
@@ -222,41 +262,14 @@ window.HUB = {
     {
       type: "groups",
       groups: [
-        { level: 1, name: "Words in Christmas Movies", words: ["WONDERFUL", "HOME", "ELF", "MIRACLE"] },
-        { level: 2, name: "Things you hang", words: ["STOCKING", "WREATH", "MISTLETOE", "ORNAMENT"] },
-        { level: 3, name: "Charlie Brown Characters", words: ["LUCY", "LINUS", "SNOOPY", "WOODSTOCK"] },
-        { level: 4, name: "Cartoon Dogs", words: ["PLUTO", "ODIE", "ASTRO", "SCOOBY"] }      
-      ]
-    },
-    {
-      type: "groups",
-      groups: [
        { level: 1, name: "Chemical Elements", words: ["CA", "NE", "GA", "CU"] },
        { level: 2, name: "US State Abbrs.", words: ["TX", "ME", "HI", "OR"] },
        { level: 3, name: "2 Letter Scrabble words", words: ["OX", "AY", "ZA", "QI"] },
        { level: 4, name: "Canadian Prov. Abbrs.", words: ["ON", "NB", "PE", "QC"] }
       ]
     },
-    {
-      type: "groups",
-      groups: [
-        { level: 1, name: "On the dinner table", words: ["TURKEY", "STUFFING", "GRAVY", "PUDDING"] },
-        { level: 2, name: "Santa's reindeer", words: ["COMET", "CUPID", "BLITZEN", "VIXEN"] },
-        { level: 3, name: "___ bell", words: ["JINGLE", "SLEIGH", "DOOR", "BLUE"] },
-        { level: 4, name: "___ light", words: ["CANDLE", "MOON", "STAR", "FLASH"] }
-      ]
-    },
-    {
-      type: "groups",
-      groups: [
-        { level: 1, name: "Star Wars characters", words: ["LEIA", "LANDO", "YODA", "FINN"] },
-        { level: 2, name: "Toronto streets", words: ["JOHN", "KING", "QUEEN", "DUNDAS"] },
-        { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
-        { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
-      ]
-    },
 
-    // More mini crosswords, easiest first
+    // More mini crosswords, easiest (#1) to hardest (#10)
     {
       type: "mini",
       grid: [
@@ -276,6 +289,27 @@ window.HUB = {
         NONE: "Not a single one",
         OPEN: "What kids do to presents on Christmas morning",
         WEST: "Where the sun sets"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "BLOW",
+        "LINE",
+        "EVEN",
+        "WEST"
+      ],
+      across: {
+        BLOW: "Puff out birthday candles",
+        LINE: "Queue at the mall",
+        EVEN: "Like 2, 4 or 6",
+        WEST: "Opposite of east"
+      },
+      down: {
+        BLEW: "Puffed, as the wind did",
+        LIVE: "Not recorded",
+        ONES: "Singles, in money",
+        WENT: "Left"
       }
     },
     {
@@ -305,6 +339,30 @@ window.HUB = {
     {
       type: "mini",
       grid: [
+        "#SHOW",
+        "SHAPE",
+        "EATEN",
+        "EVENT",
+        "MESS#"
+      ],
+      across: {
+        SHOW: "Reveal",
+        SHAPE: "Star or circle, for example",
+        EATEN: "All gone, like the shortbread",
+        EVENT: "Happening",
+        MESS: "The living room after the gifts are opened"
+      },
+      down: {
+        SEEM: "Appear",
+        SHAVE: "Something Santa never does",
+        HATES: "Detests",
+        OPENS: "Unwraps",
+        WENT: "Took off"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
         "#BEST",
         "TRACE",
         "HATES",
@@ -324,6 +382,30 @@ window.HUB = {
         EATEN: "Like Santa's cookies by morning",
         SCENE: "Nativity ___",
         TEST: "Exam"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "#SWAN",
+        "THOSE",
+        "HORSE",
+        "ARMED",
+        "TEST#"
+      ],
+      across: {
+        SWAN: "Seven of them are a-swimming",
+        THOSE: "Not these",
+        HORSE: "It might pull a sleigh",
+        ARMED: "Ready to go off, like a burglar alarm",
+        TEST: "Driving ___"
+      },
+      down: {
+        THAT: "This one's partner",
+        SHORE: "Where the sea meets the land",
+        WORMS: "Robin's catch",
+        ASSET: "Something of value",
+        NEED: "Must have"
       }
     },
     {
@@ -353,6 +435,30 @@ window.HUB = {
     {
       type: "mini",
       grid: [
+        "#ALAS",
+        "FRESH",
+        "LEASE",
+        "ENDED",
+        "EAST#"
+      ],
+      across: {
+        ALAS: "Sadly, in old speech",
+        FRESH: "Like a new snowfall",
+        LEASE: "Car deal that isn't a purchase",
+        ENDED: "Over and done",
+        EAST: "Where the wise men came from"
+      },
+      down: {
+        FLEE: "Run from danger",
+        ARENA: "Where the Leafs play",
+        LEADS: "Takes the front",
+        ASSET: "Plus on a balance sheet",
+        SHED: "Lose, as a dog does its fur"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
         "#SLAP",
         "SCALE",
         "EERIE",
@@ -374,8 +480,6 @@ window.HUB = {
         PEEL: "Orange's outer layer"
       }
     },
-
-    // Hardest mini (the original scored one)
     {
       type: "mini",
       grid: [
@@ -401,11 +505,17 @@ window.HUB = {
       }
     },
 
-    // Extra theme searches (letters must total 48)
-    { type: "search", clue: "Trim the tree", spanner: "DECORATE", words: ["TINSEL", "LIGHTS", "GARLAND", "ANGEL", "STAR", "BAUBLE", "RIBBON"], seed: 7 },
+    // Extra theme searches, easiest to hardest (letters must total 48)
+    { type: "search", clue: "Down on the farm", spanner: "BARNYARD", words: ["HORSE", "SHEEP", "GOAT", "CHICKEN", "ROOSTER", "PIGLET", "TURKEY"], seed: 1 },
+    { type: "search", clue: "Save room for these", spanner: "DESSERTS", words: ["COOKIE", "FUDGE", "BROWNIE", "CUPCAKE", "TOFFEE", "CANDY", "TART"], seed: 1 },
     { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
+    { type: "search", clue: "Trim the tree", spanner: "DECORATE", words: ["TINSEL", "LIGHTS", "GARLAND", "ANGEL", "STAR", "BAUBLE", "RIBBON"], seed: 7 },
     { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
+    { type: "search", clue: "A day off school", spanner: "SLEDDING", words: ["MITTENS", "SNOWMAN", "SHOVEL", "COCOA", "TOBOGGAN", "ICICLES"], seed: 1 },
     { type: "search", clue: "Pass the plates", spanner: "CRANBERRY", words: ["TURKEY", "GRAVY", "STUFFING", "CARROTS", "PUDDING", "TRIFLE"], seed: 1 },
+    { type: "search", clue: "In the drawer by the stove", spanner: "UTENSILS", words: ["WHISK", "LADLE", "SPATULA", "GRATER", "TONGS", "PEELER", "KNIVES"], seed: 1 },
+    { type: "search", clue: "Written in the stars", spanner: "HOROSCOPE", words: ["ARIES", "TAURUS", "GEMINI", "CANCER", "VIRGO", "LIBRA", "PISCES"], seed: 1 },
+    { type: "search", clue: "Heavy is the head...", spanner: "CORONATION", words: ["TOOTH", "KING", "QUEEN", "WATCH", "PINEAPPLE", "HEAD", "PRINCE"], seed: 1 },
 
     // GREEK PUZZLES. Type Greek normally, accents included: the games
     // show it in Greek capitals, and a word guess with a Greek answer
@@ -417,12 +527,19 @@ window.HUB = {
     // (To make one scored instead, move it up into the scored list and
     // give it an id.)
 
-    // Greek Word Guesses
-    { type: "wordguess", group: "Greek Word Guesses", blurb: "Μάντεψε τη λέξη! Greek keyboard.", answer: "έλατο" },
+    // Greek Word Guesses, easiest to hardest
+    { type: "wordguess", group: "Greek Word Guesses", blurb: "Μάντεψε τη λέξη! Greek keyboard.", answer: "δώρο" },
     { type: "wordguess", group: "Greek Word Guesses", answer: "χιόνι" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "κερί" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "έλατο" },
     { type: "wordguess", group: "Greek Word Guesses", answer: "αστέρι" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "τζάκι" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "καράβι" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "φάτνη" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "κάλαντα" },
+    { type: "wordguess", group: "Greek Word Guesses", answer: "φλουρί" },
 
-    // Greek Four Groups
+    // Greek Four Groups, easiest to hardest
     {
       type: "groups",
       group: "Greek Four Groups",
@@ -448,10 +565,10 @@ window.HUB = {
       type: "groups",
       group: "Greek Four Groups",
       groups: [
-        { level: 1, name: "Φαγητά", words: ["μουσακάς", "σουβλάκι", "παστίτσιο", "γεμιστά"] },
-        { level: 2, name: "Ποτά", words: ["ούζο", "τσίπουρο", "ρετσίνα", "καφές"] },
-        { level: 3, name: "Χοροί", words: ["συρτάκι", "καλαματιανός", "τσάμικο", "ζεϊμπέκικο"] },
-        { level: 4, name: "Θεοί του Ολύμπου", words: ["Δίας", "Ήρα", "Αθηνά", "Απόλλωνας"] }
+        { level: 1, name: "Εποχές", words: ["άνοιξη", "καλοκαίρι", "φθινόπωρο", "χειμώνας"] },
+        { level: 2, name: "Λαχανικά", words: ["ντομάτα", "αγγούρι", "κρεμμύδι", "μελιτζάνα"] },
+        { level: 3, name: "Θαλασσινά", words: ["χταπόδι", "καλαμάρι", "γαρίδα", "αστακός"] },
+        { level: 4, name: "Επαγγέλματα", words: ["γιατρός", "δάσκαλος", "ψαράς", "μάγειρας"] }
       ]
     },
     {
@@ -468,20 +585,20 @@ window.HUB = {
       type: "groups",
       group: "Greek Four Groups",
       groups: [
-        { level: 1, name: "Εποχές", words: ["άνοιξη", "καλοκαίρι", "φθινόπωρο", "χειμώνας"] },
-        { level: 2, name: "Λαχανικά", words: ["ντομάτα", "αγγούρι", "κρεμμύδι", "μελιτζάνα"] },
-        { level: 3, name: "Θαλασσινά", words: ["χταπόδι", "καλαμάρι", "γαρίδα", "αστακός"] },
-        { level: 4, name: "Επαγγέλματα", words: ["γιατρός", "δάσκαλος", "ψαράς", "μάγειρας"] }
+        { level: 1, name: "Ρούχα", words: ["φούστα", "πουκάμισο", "παλτό", "παντελόνι"] },
+        { level: 2, name: "Στην κουζίνα", words: ["κατσαρόλα", "τηγάνι", "πιρούνι", "κουτάλι"] },
+        { level: 3, name: "Πουλιά", words: ["αετός", "περιστέρι", "χελιδόνι", "κουκουβάγια"] },
+        { level: 4, name: "Πόλεις", words: ["Αθήνα", "Θεσσαλονίκη", "Πάτρα", "Ηράκλειο"] }
       ]
     },
     {
       type: "groups",
       group: "Greek Four Groups",
       groups: [
-        { level: 1, name: "Ρούχα", words: ["φούστα", "πουκάμισο", "παλτό", "παντελόνι"] },
-        { level: 2, name: "Στην κουζίνα", words: ["κατσαρόλα", "τηγάνι", "πιρούνι", "κουτάλι"] },
-        { level: 3, name: "Πουλιά", words: ["αετός", "περιστέρι", "χελιδόνι", "κουκουβάγια"] },
-        { level: 4, name: "Πόλεις", words: ["Αθήνα", "Θεσσαλονίκη", "Πάτρα", "Ηράκλειο"] }
+        { level: 1, name: "Φαγητά", words: ["μουσακάς", "σουβλάκι", "παστίτσιο", "γεμιστά"] },
+        { level: 2, name: "Ποτά", words: ["ούζο", "τσίπουρο", "ρετσίνα", "καφές"] },
+        { level: 3, name: "Χοροί", words: ["συρτάκι", "καλαματιανός", "τσάμικο", "ζεϊμπέκικο"] },
+        { level: 4, name: "Θεοί του Ολύμπου", words: ["Δίας", "Ήρα", "Αθηνά", "Απόλλωνας"] }
       ]
     },
     {
@@ -502,6 +619,26 @@ window.HUB = {
         { level: 2, name: "Βουνά", words: ["Όλυμπος", "Παρνασσός", "Ταΰγετος", "Άθως"] },
         { level: 3, name: "Γυναικεία ονόματα", words: ["Ελένη", "Μαρία", "Σοφία", "Δέσποινα"] },
         { level: 4, name: "Λουλούδια", words: ["τριαντάφυλλο", "γαρύφαλλο", "τουλίπα", "μαργαρίτα"] }
+      ]
+    },
+    {
+      type: "groups",
+      group: "Greek Four Groups",
+      groups: [
+        { level: 1, name: "Ποτάμια", words: ["Αλιάκμονας", "Αχελώος", "Πηνειός", "Έβρος"] },
+        { level: 2, name: "Ήρωες της μυθολογίας", words: ["Αχιλλέας", "Οδυσσέας", "Ηρακλής", "Περσέας"] },
+        { level: 3, name: "Έλληνες ποιητές", words: ["Καζαντζάκης", "Ρίτσος", "Σεφέρης", "Ελύτης"] },
+        { level: 4, name: "Ζώδια", words: ["Κριός", "Ταύρος", "Λέων", "Σκορπιός"] }
+      ]
+    },
+    {
+      type: "groups",
+      group: "Greek Four Groups",
+      groups: [
+        { level: 1, name: "Ανδρικά ονόματα", words: ["Γιώργος", "Νίκος", "Κώστας", "Γιάννης"] },
+        { level: 2, name: "Νομίσματα", words: ["δραχμή", "ευρώ", "λεπτό", "οβολός"] },
+        { level: 3, name: "Θεοί του Ολύμπου", words: ["Ποσειδώνας", "Ήφαιστος", "Διόνυσος", "Δήμητρα"] },
+        { level: 4, name: "Πλανήτες", words: ["Ερμής", "Αφροδίτη", "Άρης", "Κρόνος"] }
       ]
     }
 
