@@ -324,3 +324,4 @@ svg.cat.ear .earL { animation: ear .25s 3; }
 .flag i:last-child { border-radius: 0 1px 1px 0; }
 @keyframes wave { 0%, 100% { transform: translateY(-1.5px); filter: brightness(1.08); } 50% { transform: translateY(1.5px); filter: brightness(.88); } }
 @media (prefers-reduced-motion: reduce) { .flag i { animation: none; } }
+.gg button[data-w] { white-space: nowrap; word-break: normal; overflow-wrap: normal; padding-left: 2px; padding-right: 2px; letter-spacing: -0.02em; }
