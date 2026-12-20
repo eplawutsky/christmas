@@ -105,16 +105,16 @@ window.HUB = {
     //   Exactly four words per group, all 16 different.
     // ---------------------------------------------------------
     {
-      id: "groups-final",
+      id: "groups-family",
       type: "groups",
       name: "Four Groups",
       blurb: "Sort sixteen words into four sets of four.",
       mistakes: 4,
       groups: [
-        { level: 1, name: "Star Wars characters", words: ["LEIA", "LANDO", "YODA", "FINN"] },
-        { level: 2, name: "Toronto streets", words: ["JOHN", "KING", "QUEEN", "DUNDAS"] },
-        { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
-        { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
+        { level: 1, name: "Winter wear", words: ["MITTENS", "TOQUE", "PARKA", "BOOTS"] },
+        { level: 2, name: "___cake", words: ["FRUIT", "CUP", "PAN", "CHEESE"] },
+        { level: 3, name: "Snow___", words: ["BALL", "FLAKE", "PLOW", "STORM"] },
+        { level: 4, name: "Things with needles", words: ["PINE", "CACTUS", "PORCUPINE", "COMPASS"] }
       ]
     },
 
@@ -244,6 +244,15 @@ window.HUB = {
         { level: 2, name: "Santa's reindeer", words: ["COMET", "CUPID", "BLITZEN", "VIXEN"] },
         { level: 3, name: "___ bell", words: ["JINGLE", "SLEIGH", "DOOR", "BLUE"] },
         { level: 4, name: "___ light", words: ["CANDLE", "MOON", "STAR", "FLASH"] }
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Star Wars characters", words: ["LEIA", "LANDO", "YODA", "FINN"] },
+        { level: 2, name: "Toronto streets", words: ["JOHN", "KING", "QUEEN", "DUNDAS"] },
+        { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
+        { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
       ]
     },
 
