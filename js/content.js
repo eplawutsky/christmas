@@ -72,30 +72,30 @@ window.HUB = {
     //   so you never have to work out the numbers.
     // ---------------------------------------------------------
     {
-      id: "mini-2026",
+      id: "mini-family",
       type: "mini",
       name: "Mini Crossword",
       blurb: "A quick five-by-five. Beat the clock.",
       grid: [
-        "#DEER",
-        "BELLE",
-        "ALIVE",
-        "RATED",
-        "EYES#"
+        "#DASH",
+        "FORCE",
+        "ANGEL",
+        "SOUND",
+        "TREE#"
       ],
       across: {
-        DEER:  "Rudolph, for one",
-        BELLE: "Southern ___ (or Beauty's name in a Disney tale)",
-        ALIVE: "\"The hills are ___ with the sound of music\"",
-        RATED: "Like most holiday movies, G or PG",
-        EYES:  "\"His ___ how they twinkled!\" (A Visit from St. Nicholas)"
+        DASH:  "\"___ away! ___ away! ___ away all!\" (The Night Before Christmas)",
+        FORCE: "Push hard",
+        ANGEL: "Figure on top of many Christmas trees",
+        SOUND: "Safe and ___",
+        TREE:  "It gets decorated in the living room"
       },
       down: {
-        BARE:  "Like maple trees in December",
-        DELAY: "Airport headache on December 23",
-        ELITE: "Top tier",
-        ELVES: "North Pole workshop staff",
-        REED:  "Clarinet part"
+        FAST:  "Quick",
+        DONOR: "Charity giver",
+        ARGUE: "What families might do over the last piece of pie",
+        SCENE: "Nativity ___",
+        HELD:  "Carried in your arms"
       }
     },
 
@@ -254,6 +254,32 @@ window.HUB = {
         { level: 3, name: "Beatles songs", words: ["MICHELLE", "JULIA", "MARTHA", "HELP"] },
         { level: 4, name: "Books of the Bible", words: ["RUTH", "JOB", "MARK", "JUDE"] }
       ]
+    },
+
+    // Extra mini crossword
+    {
+      type: "mini",
+      grid: [
+        "#DEER",
+        "BELLE",
+        "ALIVE",
+        "RATED",
+        "EYES#"
+      ],
+      across: {
+        DEER:  "Rudolph, for one",
+        BELLE: "Southern ___ (or Beauty's name in a Disney tale)",
+        ALIVE: "\"The hills are ___ with the sound of music\"",
+        RATED: "Like most holiday movies, G or PG",
+        EYES:  "\"His ___ how they twinkled!\" (A Visit from St. Nicholas)"
+      },
+      down: {
+        BARE:  "Like maple trees in December",
+        DELAY: "Airport headache on December 23",
+        ELITE: "Top tier",
+        ELVES: "North Pole workshop staff",
+        REED:  "Clarinet part"
+      }
     },
 
     // Extra theme searches (letters must total 48)
