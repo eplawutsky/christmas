@@ -122,13 +122,14 @@
   const mini = {
     icon: `<svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="3" fill="#fff" stroke="#14231d" stroke-width="2"/><path d="M14.3 3v34M25.6 3v34M3 14.3h34M3 25.6h34" stroke="#14231d" stroke-width="1.5"/><rect x="3" y="3" width="11.3" height="11.3" fill="#14231d"/><rect x="25.6" y="25.6" width="11.4" height="11.4" fill="#14231d"/></svg>`,
     color: "#e3f2f8",
-    how: "Tap a square to pick it, tap again to switch between across and down. Fill every square. The clock is running.",
+    how: "Tap a square to pick it. Tap it again, or tap the blue clue bar, to switch between across and down. Typing skips squares you've already filled, and backspace erases the last letter you typed. The clock is running.",
     timed: true,
     render(el, g, ctx) {
       const P = parseMini(g), { H, W, sol, nums, entries } = P;
       const st = ctx.state || { letters: sol.map(s => (s ? "" : null)), checks: 0 };
       let over = !!ctx.result, dir = "across", cur = sol.findIndex(s => s);
       const bad = new Set();
+      let typed = []; // squares filled by typing, newest last (for backspace)
       el.innerHTML = `<div class="xw" style="grid-template-columns:repeat(${W},minmax(0,1fr))">${sol.map((s, i) => s ? `<button class="c" data-i="${i}" aria-label="square">${nums[i] ? `<span class="num">${nums[i]}</span>` : ""}<span class="v"></span></button>` : `<div class="c blk"></div>`).join("")}</div>
         <div class="cluebar"><button data-m="-1" aria-label="Previous clue">‹</button><div class="ct"></div><button data-m="1" aria-label="Next clue">›</button></div>
         <div class="msg"></div><div class="kbh"></div>
@@ -169,22 +170,35 @@
         const e = curEntry(); if (!e) return;
         const pos = e.cells.indexOf(cur);
         if (k === "BACK") {
-          if (st.letters[cur]) st.letters[cur] = "";
+          while (typed.length && !st.letters[typed[typed.length - 1].i]) typed.pop();
+          if (typed.length) {
+            // erase the last square typed, and go back to it in the direction it was typed
+            const t = typed.pop(); cur = t.i; dir = t.dir; st.letters[cur] = "";
+          } else if (st.letters[cur]) st.letters[cur] = "";
           else if (pos > 0) { cur = e.cells[pos - 1]; st.letters[cur] = ""; }
           bad.delete(cur);
         } else if (k === "ENTER") { moveEntry(1); return; }
         else {
-          st.letters[cur] = k; bad.delete(cur);
-          if (pos < e.cells.length - 1) cur = e.cells[pos + 1];
-          else { const nx = entries.find(x => x.dir === dir && x.cells.some(c => !st.letters[c]) && x !== e); if (nx) cur = nx.cells.find(c => !st.letters[c]); }
+          st.letters[cur] = k; bad.delete(cur); typed.push({ i: cur, dir: e.dir });
+          // next empty square in this word (after this one, then from its start)
+          const empty = c => !st.letters[c];
+          let nx = e.cells.slice(pos + 1).find(empty) ?? e.cells.slice(0, pos).find(empty);
+          if (nx == null) {
+            // word done: first empty square of the next unfinished word
+            const order = [...entries.filter(x => x.dir === dir), ...entries.filter(x => x.dir !== dir)];
+            const start = order.indexOf(e);
+            for (let j = 1; j <= order.length && nx == null; j++) { const w = order[(start + j) % order.length]; const c = w.cells.find(empty); if (c != null) { nx = c; dir = w.dir; } }
+          }
+          if (nx != null) cur = nx;
         }
         msg.textContent = ""; ctx.save(st); draw(); complete();
       }
       el.addEventListener("click", ev => {
         const c = ev.target.closest(".xw .c[data-i]");
-        if (c && !over) { const i = +c.dataset.i; if (i === cur) dir = dir === "across" ? "down" : "across"; cur = i; if (!entryOf(cur, dir)) dir = dir === "across" ? "down" : "across"; draw(); return; }
+        if (c && !over) { const i = +c.dataset.i; if (i === cur) dir = dir === "across" ? "down" : "across"; cur = i; if (!entryOf(cur, dir)) dir = dir === "across" ? "down" : "across"; typed = []; draw(); return; }
+        if (ev.target.closest(".cluebar .ct") && !over) { const o = dir === "across" ? "down" : "across"; if (entryOf(cur, o)) { dir = o; draw(); } return; }
         const m = ev.target.closest("[data-m]"); if (m && !over) moveEntry(+m.dataset.m);
-        const li = ev.target.closest(".clues li"); if (li && !over) { const e = entries[li.dataset.e]; dir = e.dir; cur = e.cells.find(x => !st.letters[x]) ?? e.cells[0]; draw(); }
+        const li = ev.target.closest(".clues li"); if (li && !over) { const e = entries[li.dataset.e]; dir = e.dir; typed = []; cur = e.cells.find(x => !st.letters[x]) ?? e.cells[0]; draw(); }
         const a = ev.target.closest("[data-a]"); if (!a || over) return;
         if (a.dataset.a === "check") {
           st.checks++; st.letters.forEach((l, i) => { if (l && l !== sol[i]) bad.add(i); });

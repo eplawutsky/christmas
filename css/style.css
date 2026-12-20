@@ -142,7 +142,7 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .xw.won .c:not(.blk) { background: #d8f1e1; }
 .cluebar { display: flex; align-items: center; gap: 6px; background: var(--ice); color: var(--ink); border-radius: 12px; padding: 6px; margin: 8px 0; min-height: 64px; }
 .cluebar button { border: 0; background: transparent; font-size: 26px; width: 44px; height: 48px; color: var(--ink); }
-.cluebar .ct { flex: 1; font-size: 17px; line-height: 1.3; }
+.cluebar .ct { flex: 1; font-size: 17px; line-height: 1.3; cursor: pointer; -webkit-user-select: none; user-select: none; }
 .cluebar .ct b { margin-right: 6px; }
 .clues { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 15px; }
 .clues ol { margin: 0; padding: 0; list-style: none; }
