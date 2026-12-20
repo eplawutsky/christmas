@@ -50,7 +50,8 @@
   // Obstacles: box (gift), bump (bouncy ornament), tree (round, soft), ice / snow (zones),
   // spin (rotating candy cane: cx, cy, len, speed rad/s), slide (gift moving side to side).
   const HOLES = [
-    { name: "Straight to the Star", par: 2, poly: rect(30, 15, 70, 150), tee: [50, 138], cup: [50, 30], obs: [] },
+    { name: "Straight to the Star", par: 2, poly: rect(26, 15, 74, 150), tee: [50, 138], cup: [50, 30],
+      obs: [{ t: "snow", x: 26, y: 96, w: 48, h: 9 }, { t: "bump", x: 50, y: 58, r: 4, c: "#f2b84b" }] },
     { name: "Gift in the Way", par: 2, poly: rect(22, 15, 78, 150), tee: [50, 138], cup: [50, 30],
       obs: [{ t: "box", x: 40, y: 72, w: 20, h: 16, c: "#b3122e" }] },
     { name: "Elf Lane", par: 3, poly: [[55, 150], [85, 150], [85, 18], [15, 18], [15, 52], [55, 52]], tee: [70, 138], cup: [27, 34], obs: [] },
@@ -60,10 +61,10 @@
       obs: [{ t: "bump", x: 70, y: 36, r: 3, c: "#b3122e" }, { t: "snow", x: 82, y: 66, w: 16, h: 10 }] },
     { name: "Ribbon Road", par: 3, poly: lane(y => 50 + 26 * Math.sin((150 - y) / 136 * Math.PI * 1.5), 150, 14, 24), tee: [50, 141], cup: [22, 26],
       obs: [{ t: "snow", x: 68, y: 104, w: 16, h: 12 }, { t: "snow", x: 44, y: 56, w: 16, h: 12 }] },
-    { name: "O Christmas Tree", par: 3, poly: [[44, 152], [56, 152], [56, 138], [92, 138], [68, 110], [82, 110], [62, 82], [74, 82], [54, 50], [60, 50], [50, 18], [40, 50], [46, 50], [26, 82], [38, 82], [18, 110], [32, 110], [8, 138], [44, 138]], tee: [50, 145], cup: [50, 36],
-      obs: [{ t: "spin", x: 50, y: 112, len: 12, speed: 1.4 }, { t: "bump", x: 40, y: 92, r: 3, c: "#b3122e" }, { t: "bump", x: 60, y: 92, r: 3, c: "#f2b84b" }, { t: "bump", x: 50, y: 68, r: 3, c: "#86c5e3" }] },
-    { name: "Down the Chimney", par: 2, poly: [[15, 150], [85, 150], [85, 100], [60, 75], [60, 15], [40, 15], [40, 75], [15, 100]], tee: [50, 138], cup: [50, 28], obs: [] },
-    { name: "Reindeer Run", par: 3, poly: [[15, 150], [45, 150], [45, 52], [85, 52], [85, 18], [15, 18]], tee: [30, 138], cup: [73, 34], obs: [] },
+    { name: "Down the Chimney", par: 3, poly: [[15, 150], [85, 150], [85, 100], [60, 75], [60, 15], [40, 15], [40, 75], [15, 100]], tee: [50, 138], cup: [50, 24],
+      obs: [{ t: "spin", x: 50, y: 108, len: 11, speed: 1.6 }, { t: "box", x: 40, y: 62, w: 11, h: 4, c: "#9c3b2a" }, { t: "box", x: 49, y: 44, w: 11, h: 4, c: "#9c3b2a" }] },
+    { name: "Gingerbread House", par: 3, poly: [[15, 150], [85, 150], [85, 72], [50, 26], [15, 72]], tee: [24, 140], cup: [50, 46],
+      obs: [{ t: "box", x: 15, y: 90, w: 52, h: 5, c: "#a0612b" }, { t: "bump", x: 74, y: 118, r: 3.5, c: "#d8336b" }, { t: "bump", x: 36, y: 66, r: 3, c: "#3fae5a" }, { t: "bump", x: 64, y: 66, r: 3, c: "#f2b84b" }] },
     { name: "Sliding Presents", par: 3, poly: rect(20, 15, 80, 150), tee: [50, 138], cup: [50, 28],
       obs: [{ t: "slide", x: 50, y: 80, w: 18, h: 12, amp: 16, speed: 1.3, c: "#3b6fb6" }] },
     { name: "Tree Farm", par: 3, poly: rect(15, 15, 85, 150), tee: [50, 138], cup: [50, 28],
@@ -80,7 +81,9 @@
     { name: "Frosty", par: 3, poly: snowman(), tee: [50, 138], cup: [55, 52],
       obs: [{ t: "spin", x: 50, y: 84, len: 12, speed: 1.3 }, { t: "bump", x: 50, y: 120, r: 4, c: "#222" }, { t: "bump", x: 40, y: 108, r: 2.5, c: "#222" }, { t: "bump", x: 60, y: 108, r: 2.5, c: "#222" }] },
     { name: "The North Pole", par: 3, poly: rect(15, 15, 85, 150), tee: [50, 138], cup: [50, 32],
-      obs: [{ t: "box", x: 15, y: 58, w: 30, h: 6, c: "#b3122e" }, { t: "box", x: 55, y: 58, w: 30, h: 6, c: "#7d4fb3" }, { t: "tree", x: 50, y: 100, r: 6 }, { t: "snow", x: 32, y: 42, w: 36, h: 6 }] }
+      obs: [{ t: "box", x: 15, y: 58, w: 30, h: 6, c: "#b3122e" }, { t: "box", x: 55, y: 58, w: 30, h: 6, c: "#7d4fb3" }, { t: "tree", x: 50, y: 100, r: 6 }, { t: "snow", x: 32, y: 42, w: 36, h: 6 }] },
+    { name: "O Christmas Tree", par: 3, poly: [[44, 152], [56, 152], [56, 138], [92, 138], [68, 110], [82, 110], [62, 82], [74, 82], [54, 50], [60, 50], [50, 18], [40, 50], [46, 50], [26, 82], [38, 82], [18, 110], [32, 110], [8, 138], [44, 138]], tee: [50, 145], cup: [50, 36],
+      obs: [{ t: "spin", x: 50, y: 112, len: 12, speed: 1.4 }, { t: "bump", x: 40, y: 92, r: 3, c: "#b3122e" }, { t: "bump", x: 60, y: 92, r: 3, c: "#f2b84b" }, { t: "bump", x: 50, y: 68, r: 3, c: "#86c5e3" }] }
   ];
 
   /* ---- geometry helpers ---- */

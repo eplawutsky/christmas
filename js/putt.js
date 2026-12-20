@@ -232,7 +232,7 @@
               if (ev === "stop") {
                 if (st.strokes >= MAXS) { msg.textContent = "That's 8 strokes, so the ball gets picked up."; ball.sunk = true; holed(); break; }
                 // the rare cat: at most once a hole, never on hole 1
-                if (!st.cat && st.hole > 0 && Math.random() < 0.09) { st.cat = true; startCat(); }
+                if (!st.cat && st.hole > 0 && Math.random() < 0.15) { st.cat = true; startCat(); }
                 save(); hud();
               }
             }
