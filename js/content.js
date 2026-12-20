@@ -196,6 +196,35 @@ window.HUB = {
         { level: 4, name: "Old street names", words: ["MARLOWE", "ST. CHARLES", "GROSVENOR", "FIELDWOOD"] }
       ]
     },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Recent Euro Trips", words: ["CROATIA", "ITALY", "PORTUGAL", "SPAIN"] },
+        { level: 2, name: "Astrophysicists", words: ["TYSON", "COX", "SAGAN", "DRAKE"] },
+        { level: 3, name: "Queen", words: ["MAY", "MERCURY", "TAYLOR", "DEACON"] },
+        { level: 4, name: "Space Objects", words: ["VENUS", "SATURN", "MOON", "TITAN"] }
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Words in Christmas Movies", words: ["WONDERFUL", "HOME", "ELF", "MIRACLE"] },
+        { level: 2, name: "Things you hang", words: ["STOCKING", "WREATH", "MISTLETOE", "ORNAMENT"] },
+        { level: 3, name: "Charlie Brown Characters", words: ["LUCY", "LINUS", "SNOOPY", "WOODSTOCK"] },
+        { level: 4, name: "Cartoon Dogs", words: ["PLUTO", "ODIE", "ASTRO", "SCOOBY"] }      
+      ]
+    },
+    {
+      type: "groups",
+      groups: [
+       { level: 1, name: "Chemical Elements", words: ["CA", "NE", "GA", "CU"] },
+       { level: 2, name: "US State Abbrs.", words: ["TX", "ME", "HI", "OR"] },
+       { level: 3, name: "2 Letter Scrabble words", words: ["OX", "AY", "ZA", "QI"] },
+       { level: 4, name: "Canadian Prov. Abbrs.", words: ["ON", "NB", "PE", "QC"] }
+      ]
+    },
+
+    
     // Extra theme searches (letters must total 48)
     { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
     { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
