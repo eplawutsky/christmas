@@ -158,6 +158,15 @@ window.HUB = {
     { type: "wordguess", answer: "CHEER" },
     { type: "wordguess", answer: "SLEIGH" },
     { type: "wordguess", answer: "WREATH" },
+    { type: "wordguess", answer: "PORCH" },
+    { type: "wordguess", answer: "SANTA" },
+    { type: "wordguess", answer: "SANDY" },
+    { type: "wordguess", answer: "VIXEN" },
+    { type: "wordguess", answer: "HOCKEY" },
+
+
+
+
 
     // Extra four groups
     {
@@ -178,7 +187,15 @@ window.HUB = {
         { level: 4, name: "___ cracker", words: ["NUT", "FIRE", "SAFE", "WISE"] }
       ]
     },
-
+    {
+      type: "groups",
+      groups: [
+        { level: 1, name: "Lotharios", words: ["CASANOVA", "PLAYBOY", "PLAYER", "DON JUAN"] },
+        { level: 2, name: "Garden tools", words: ["TROWEL", "HOE", "SHOVEL", "RAKE"] },
+        { level: 3, name: "Detectives", words: ["SPADE", "POIROT", "HOLMES", "FLETCHER"] },
+        { level: 4, name: "Old street names", words: ["MARLOWE", "ST. CHARLES", "GROSVENOR", "FIELDWOOD"] }
+      ]
+    },
     // Extra theme searches (letters must total 48)
     { type: "search", clue: "Up on the rooftop", spanner: "REINDEER", words: ["DASHER", "DANCER", "PRANCER", "VIXEN", "COMET", "CUPID", "DONNER"], seed: 1 },
     { type: "search", clue: "Bundle up", spanner: "SNOWSUIT", words: ["MITTENS", "SCARF", "TOQUE", "BOOTS", "PARKA", "GLOVES", "SWEATER"], seed: 1 },
