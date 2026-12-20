@@ -256,7 +256,126 @@ window.HUB = {
       ]
     },
 
-    // Extra mini crossword
+    // More mini crosswords, easiest first
+    {
+      type: "mini",
+      grid: [
+        "SNOW",
+        "HOPE",
+        "ONES",
+        "WENT"
+      ],
+      across: {
+        SNOW: "White stuff on a Christmas wish list",
+        HOPE: "Faith, ___ and charity",
+        ONES: "Dollar bills",
+        WENT: "Left"
+      },
+      down: {
+        SHOW: "Christmas pageant, e.g.",
+        NONE: "Not a single one",
+        OPEN: "What kids do to presents on Christmas morning",
+        WEST: "Where the sun sets"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "#SAID",
+        "PANDA",
+        "ANGER",
+        "STEAK",
+        "TALL#"
+      ],
+      across: {
+        SAID: "Spoke",
+        PANDA: "Black-and-white bear",
+        ANGER: "Rage",
+        STEAK: "T-bone, for one",
+        TALL: "Like a giraffe"
+      },
+      down: {
+        PAST: "Ghost of Christmas ___",
+        SANTA: "Visitor on Christmas Eve",
+        ANGEL: "Heavenly messenger",
+        IDEAL: "Perfect",
+        DARK: "Like December at 5 p.m."
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "#BEST",
+        "TRACE",
+        "HATES",
+        "EVENT",
+        "NONE#"
+      ],
+      across: {
+        BEST: "All the ___! (card sign-off)",
+        TRACE: "Copy by drawing over",
+        HATES: "Can't stand",
+        EVENT: "Occasion",
+        NONE: "Zero"
+      },
+      down: {
+        THEN: "Back ___ (in the old days)",
+        BRAVO: "Shout at the end of a play",
+        EATEN: "Like Santa's cookies by morning",
+        SCENE: "Nativity ___",
+        TEST: "Exam"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "#STEW",
+        "STOVE",
+        "TAKEN",
+        "AGENT",
+        "RENT#"
+      ],
+      across: {
+        STEW: "Fret, or a slow-cooked dish",
+        STOVE: "Where the gravy simmers",
+        TAKEN: "Spoken for, as a seat",
+        AGENT: "Double ___ (spy)",
+        RENT: "Torn, or a monthly payment"
+      },
+      down: {
+        STAR: "It guided the wise men",
+        STAGE: "Theatre platform",
+        TOKEN: "Small sign of thanks",
+        EVENT: "Main ___",
+        WENT: "Headed off"
+      }
+    },
+    {
+      type: "mini",
+      grid: [
+        "#SLAP",
+        "SCALE",
+        "EERIE",
+        "ANGEL",
+        "TEEN#"
+      ],
+      across: {
+        SLAP: "Kind of shot in hockey",
+        SCALE: "It may deliver bad news on Boxing Day",
+        EERIE: "Spooky",
+        ANGEL: "Snow ___ (made lying down)",
+        TEEN: "Grandchild in high school, likely"
+      },
+      down: {
+        SEAT: "Place at the dinner table",
+        SCENE: "Make a ___ (cause a fuss)",
+        LARGE: "Size above medium",
+        ALIEN: "Visitor from outer space",
+        PEEL: "Orange's outer layer"
+      }
+    },
+
+    // Hardest mini (the original scored one)
     {
       type: "mini",
       grid: [
