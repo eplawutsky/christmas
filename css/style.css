@@ -100,6 +100,10 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 /* game screen */
 .top { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
 .top h2 { flex: 1; font-size: clamp(26px, 7vw, 34px); }
+.top .monkey { height: 58px; width: auto; flex: none; margin: -6px 0 -4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.trio { text-align: center; margin: 4px auto -6px; }
+.trio img { width: min(300px, 78vw); height: auto; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+.tv .trio img { width: min(340px, 30vw); }
 .finished .over-hide, .finished .kbh, .finished .cluebar { display: none; }
 .back { background: rgba(255,255,255,.12); border: 0; color: #fff; border-radius: 999px; min-height: 44px; padding: 0 16px; font-weight: 700; }
 .timer { font-variant-numeric: tabular-nums; color: #cfe3da; font-weight: 700; min-width: 4em; text-align: right; }
