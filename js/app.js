@@ -65,9 +65,14 @@
   addEventListener("keydown", e => { if (keyHandler && !e.metaKey && !e.ctrlKey && document.activeElement.tagName !== "INPUT") keyHandler(e); });
   function reset() { cleanups.forEach(f => f()); cleanups = []; keyHandler = null; clearInterval(tick); document.body.classList.remove("tv"); }
 
+  // The three winter monkeys: all three on the intro and TV pages, one per game page.
+  const MONKEYS = ["hear", "speak", "see"];
+  const TRIO = `<div class="trio" aria-hidden="true"><img src="img/monkeys-trio.svg" alt=""></div>`;
+  const monkeyFor = id => `<img class="monkey" src="img/monkey-${MONKEYS[Math.max(0, ALL.findIndex(x => x.id === id)) % 3]}.svg" alt="" aria-hidden="true">`;
+
   function nameCard(again) {
     const known = ls.get("players") || (me() ? [me()] : []);
-    app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
+    app.innerHTML = `<h1>${esc(H.title)}</h1>${TRIO}<p class="sub">${esc(H.subtitle || "")}</p>
       <form class="card" id="nf"><h2>${again ? "Who's playing?" : "Welcome!"}</h2>
       <p>Type your first name so your scores land in the right place.</p>
       ${known.length ? `<p class="note">Played on this ${/iPad|Tablet/i.test(navigator.userAgent) ? "tablet" : "device"} before? Tap your name:</p><div class="chips">${known.map(n => `<button type="button" class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><p class="note">Or type a new name:</p>` : ""}
@@ -119,7 +124,7 @@
       if (list.length === 1) return `<button class="game" data-go="play-${esc(f.id)}">${gameButton({ ...f, name: f.group || (key.startsWith("own-") ? f.name : TYPE_NAMES[f.type]), blurb, greek: isGreekPuzzle(f) })}</button>`;
       return `<button class="game" data-go="more-${esc(key)}">${gameButton({ type: f.type, id: "", name: shelfTitle(key), blurb, greek: list.some(isGreekPuzzle) }, { text: `${solvedCount(list)} of ${list.length}`, done: false })}</button>`;
     }).join("");
-    app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">${esc(H.subtitle || "")}</p>
+    app.innerHTML = `<h1>${esc(H.title)}</h1>${TRIO}<p class="sub">${esc(H.subtitle || "")}</p>
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="linkbtn" id="chg">Not you?</button></div>
       <h3 class="sect">The competition <span>One try each · counts on the leaderboard</span></h3>
       <div class="games">${scoredHtml}</div>
@@ -164,7 +169,7 @@
 
   function tvBoard() {
     document.body.classList.add("tv");
-    app.innerHTML = `<h1>${esc(H.title)}</h1><p class="sub">Live leaderboard · updates every 20 seconds</p><div class="card"><div id="lb"><p class="note">Loading…</p></div></div><p style="text-align:center"><a href="#">Back to puzzles</a></p>`;
+    app.innerHTML = `<h1>${esc(H.title)}</h1>${TRIO}<p class="sub">Live leaderboard · updates every 20 seconds</p><div class="card"><div id="lb"><p class="note">Loading…</p></div></div><p style="text-align:center"><a href="#">Back to puzzles</a></p>`;
     const el = document.getElementById("lb");
     drawBoard(el, true); tick = setInterval(() => drawBoard(el, true), 20000);
   }
@@ -184,7 +189,7 @@
     const elapsed = () => rec.result ? rec.result.seconds : Math.round(rec.acc + (Date.now() - since) / 1000);
     const persist = () => { if (!rec.result) { rec.acc = elapsed(); since = Date.now(); } ls.set(key, rec); };
     ls.set(key, rec);
-    app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(g.name)}</h2>${G.timed ? `<span class="timer" id="tm"></span>` : ""}</div>
+    app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(g.name)}</h2>${monkeyFor(base.id)}${G.timed ? `<span class="timer" id="tm"></span>` : ""}</div>
       ${g.scored ? `<p class="tag">Scored · one try</p>` : `<p class="tag fun">Just for fun · not scored</p>`}
       ${g.endless ? `<div class="modes" id="sz">${[6, 7, 8].map(n => `<button data-n="${n}" class="${n === g.size ? "on" : ""}">${n}×${n}</button>`).join("")}</div>` : ""}
       <p class="how">${esc(G.how)}</p><div id="gm"></div><div id="res"></div>`;
