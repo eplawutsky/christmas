@@ -150,18 +150,18 @@ window.HUB = {
         { q: "Which of these is NOT one of Santa's reindeer named in \"Rudolph the Red-Nosed Reindeer\"?", choices: ["Rover", "Comet", "Cupid", "Blitzen"], answer: "Rover" },
         { q: "In \"We Wish You a Merry Christmas\", what do the singers insist on being brought?", choices: ["Figgy pudding", "Fruitcake", "Mince pies", "Hot cider"], answer: "Figgy pudding", fact: "And they won't go until they get some!" },
         { q: "In \"The Christmas Song\", what is Jack Frost nipping at?", choices: ["Your nose", "Your toes", "Your ears", "Your cheeks"], answer: "Your nose", fact: "Chestnuts roasting on an open fire…" },
+        { q: "In Wham!'s \"Last Christmas\", what did the singer give away last Christmas?", choices: ["My heart", "My love", "A ring", "My scarf"], answer: "My heart", fact: "But the very next day, you gave it away." },
         { q: "In \"Away in a Manger\", the little Lord Jesus laid down his sweet…?", choices: ["Head", "Face", "Hands", "Feet"], answer: "Head" },
         { q: "In \"White Christmas\", the treetops glisten and children listen to hear…?", choices: ["Sleigh bells in the snow", "Carollers at the door", "Santa on the roof", "Church bells ring"], answer: "Sleigh bells in the snow" },
         { q: "In \"The Twelve Days of Christmas\", what is given on the fifth day?", choices: ["Five gold rings", "Five calling birds", "Five geese a-laying", "Five swans a-swimming"], answer: "Five gold rings" },
+        { q: "In \"All I Want for Christmas Is You\", Mariah Carey doesn't care about the presents underneath the…?", choices: ["Christmas tree", "Mistletoe", "Stockings", "Fireplace"], answer: "Christmas tree" },
         { q: "In \"The Twelve Days of Christmas\", what do you get exactly nine of?", choices: ["Ladies dancing", "Lords a-leaping", "Maids a-milking", "Pipers piping"], answer: "Ladies dancing", fact: "Ten lords a-leaping come the next day." },
         { q: "In \"Frosty the Snowman\", what brought Frosty to life?", choices: ["An old silk hat", "A magic scarf", "A corncob pipe", "A snowflake from Santa"], answer: "An old silk hat" },
         { q: "In \"The Little Drummer Boy\", which animals kept time?", choices: ["The ox and lamb", "The donkey and sheep", "The camel and ox", "The cattle and doves"], answer: "The ox and lamb" },
+        { q: "In \"Rockin' Around the Christmas Tree\", what kind of party is it?", choices: ["A Christmas party hop", "A Christmas party ball", "A Christmas party dance", "A Christmas party show"], answer: "A Christmas party hop", fact: "Brenda Lee recorded it in 1958, when she was just 13." },
         { q: "In \"Winter Wonderland\", the snowman in the meadow is pretended to be…?", choices: ["Parson Brown", "Santa Claus", "Mister Jones", "Farmer Gray"], answer: "Parson Brown", fact: "He asks, \"Are you married?\"" },
         { q: "\"Silent Night\" was first written in which language?", choices: ["German", "Latin", "French", "English"], answer: "German", fact: "It began as \"Stille Nacht\" in Austria in 1818." },
-        { q: "\"Good King Wenceslas\" looked out on the feast of which saint?", choices: ["Stephen", "Nicholas", "Thomas", "Andrew"], answer: "Stephen", fact: "St. Stephen's Day is December 26, Boxing Day." },
         { q: "Which song was the first ever played in space, in 1965?", choices: ["Jingle Bells", "Silent Night", "Joy to the World", "White Christmas"], answer: "Jingle Bells", fact: "Astronauts on Gemini 6 played it on a harmonica and bells." },
-        { q: "Who wrote the words to \"Hark! The Herald Angels Sing\"?", choices: ["Charles Wesley", "Isaac Watts", "Martin Luther", "John Newton"], answer: "Charles Wesley" },
-        { q: "Rudolph the Red-Nosed Reindeer first appeared in a 1939 booklet for which store?", choices: ["Montgomery Ward", "Macy's", "Sears", "Eaton's"], answer: "Montgomery Ward" },
         { q: "Add up every gift in all twelve verses of \"The Twelve Days of Christmas\". How many are there?", choices: ["364", "78", "144", "365"], answer: "364", fact: "One short of a gift for every day of the year." }
       ]
     }
