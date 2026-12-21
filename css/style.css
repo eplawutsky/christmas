@@ -325,3 +325,19 @@ svg.cat.ear .earL { animation: ear .25s 3; }
 @keyframes wave { 0%, 100% { transform: translateY(-1.5px); filter: brightness(1.08); } 50% { transform: translateY(1.5px); filter: brightness(.88); } }
 @media (prefers-reduced-motion: reduce) { .flag i { animation: none; } }
 .gg button[data-w] { white-space: nowrap; word-break: normal; overflow-wrap: normal; padding-left: 2px; padding-right: 2px; letter-spacing: -0.02em; }
+
+/* trivia */
+.tv-top { display: flex; justify-content: space-between; font-size: 14px; color: #cfe3d8; font-weight: 600; }
+.tv-bar { height: 6px; background: rgba(255,255,255,.2); border-radius: 3px; margin: 6px 0 12px; overflow: hidden; }
+.tv-bar i { display: block; height: 100%; background: var(--cran); transition: width .3s; }
+.tv-q { font-size: 20px; font-weight: 700; line-height: 1.3; margin: 8px 0 14px; }
+.tv-ch { display: grid; gap: 9px; }
+.tv-ch button { border: 2px solid #d5ddd9; background: #fff; border-radius: 14px; padding: 14px 16px; min-height: 54px; font-size: 18px; font-weight: 600; text-align: left; color: var(--ink); }
+.tv-ch button.ok { background: #d8f1df; border-color: #2e8b4e; }
+.tv-ch button.no { background: #f9dcdc; border-color: #b3122e; }
+.tv-ch button.dim { opacity: .55; }
+.tv-fact { font-size: 16px; line-height: 1.4; margin: 14px 0; }
+.tv-list { display: grid; gap: 8px; }
+.tv-r { padding: 10px 12px; border-radius: 10px; background: #eef7f1; color: var(--ink); font-size: 15px; }
+.tv-r.no { background: #fbecec; }
+.tv-r b { display: block; margin-bottom: 3px; }

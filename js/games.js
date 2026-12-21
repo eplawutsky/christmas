@@ -578,7 +578,61 @@
     }
   };
 
-  window.GAMES = { wordguess, mini, groups, search, cats };
+
+  // ---------- Trivia: multiple choice, one question at a time ----------
+  const trivia = {
+    icon: `<svg viewBox="0 0 40 40"><path d="M15 29V9l17-4v20" fill="none" stroke="#1f5f3a" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="11" cy="29" rx="5.5" ry="4.2" fill="#b3122e"/><ellipse cx="28" cy="25" rx="5.5" ry="4.2" fill="#b3122e"/></svg>`,
+    color: "#e8f0fb",
+    how: "Tap the answer you think is right. You'll see straight away whether you got it.",
+    render(el, g, ctx) {
+      const Q = g.questions;
+      const st = ctx.state || { i: 0, picks: [], order: Q.map(q => Gen.shuffle(q.choices.map((_, k) => k), Math.random)) };
+      let over = !!ctx.result;
+      const right = (qi, k) => Q[qi].choices[k] === Q[qi].answer;
+      const score = () => st.picks.filter((k, qi) => right(qi, k)).length;
+      function finish() {
+        over = true; const c = score();
+        ctx.finish({ points: Math.round(60 * c / Q.length), solved: true, detail: `${c}/${Q.length} correct`,
+          share: `Carol trivia: ${c}/${Q.length}\n` + st.picks.map((k, qi) => right(qi, k) ? "🟩" : "🟥").join("") });
+        draw();
+      }
+      function draw() {
+        if (over) {
+          el.innerHTML = `<div class="tv-list">${Q.map((q, qi) => `<div class="tv-r ${right(qi, st.picks[qi]) ? "ok" : "no"}"><b>${qi + 1}. ${esc(q.q)}</b><span>${esc(q.answer)}${right(qi, st.picks[qi]) ? " ✓" : ` (you said ${esc(q.choices[st.picks[qi]] ?? "nothing")})`}</span></div>`).join("")}</div>`;
+          return;
+        }
+        const qi = st.i, q = Q[qi], picked = st.picks[qi];
+        const answered = picked !== undefined;
+        el.innerHTML = `<div class="tv-top"><span>Question ${qi + 1} of ${Q.length}</span><span>${score()} right</span></div>
+          <div class="tv-bar"><i style="width:${100 * qi / Q.length}%"></i></div>
+          <p class="tv-q">${esc(q.q)}</p>
+          <div class="tv-ch">${st.order[qi].map(k => `<button data-k="${k}" class="${answered ? (right(qi, k) ? "ok" : k === picked ? "no" : "dim") : ""}" ${answered ? "disabled" : ""}>${esc(q.choices[k])}</button>`).join("")}</div>
+          ${answered ? `<p class="tv-fact">${right(qi, picked) ? "🎉 Correct!" : `Not quite. It's <b>${esc(q.answer)}</b>.`}${q.fact ? ` ${esc(q.fact)}` : ""}</p>
+          <div class="row" style="justify-content:center"><button class="btn" data-a="next">${qi + 1 < Q.length ? "Next question" : "See my score"}</button></div>` : ""}`;
+      }
+      el.addEventListener("click", e => {
+        if (over) return;
+        const b = e.target.closest("button[data-k]");
+        if (b && st.picks[st.i] === undefined) { st.picks[st.i] = +b.dataset.k; ctx.save(st); draw(); return; }
+        const a = e.target.closest("[data-a=next]");
+        if (a) { if (st.i + 1 < Q.length) { st.i++; ctx.save(st); draw(); window.scrollTo(0, 0); } else finish(); }
+      });
+      draw();
+    },
+    check(g) {
+      const p = [], Q = g.questions || [];
+      if (!Q.length) p.push("Add some questions.");
+      Q.forEach((q, i) => {
+        if (!q.q) p.push(`Question ${i + 1} has no question text.`);
+        if (!q.choices || q.choices.length < 2) p.push(`Question ${i + 1} needs at least two choices.`);
+        else if (!q.choices.includes(q.answer)) p.push(`Question ${i + 1}: the answer "${q.answer}" isn't one of the choices (it must match exactly).`);
+        if (q.choices && new Set(q.choices).size !== q.choices.length) p.push(`Question ${i + 1} has the same choice twice.`);
+      });
+      return { problems: p, preview: `<pre>${esc(Q.map((q, i) => `${i + 1}. ${q.q}\n   ✓ ${q.answer}`).join("\n"))}</pre>` };
+    }
+  };
+
+  window.GAMES = { wordguess, mini, groups, search, cats, trivia };
   window.catSVG = catSVG;
   window.esc = esc;
 })();

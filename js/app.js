@@ -3,8 +3,8 @@
   const H = window.HUB, GAMES = window.GAMES, esc = window.esc;
   const app = document.getElementById("app");
   if (H.title) document.title = H.title;
-  const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats", putt: "Christmas Mini Putt" };
-  const TYPE_MORE = { wordguess: "More Word Guesses", mini: "More Mini Crosswords", groups: "More Four Groups", search: "More Theme Searches", putt: "More Mini Putt" };
+  const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats", putt: "Christmas Mini Putt", trivia: "Carol Trivia" };
+  const TYPE_MORE = { wordguess: "More Word Guesses", mini: "More Mini Crosswords", groups: "More Four Groups", search: "More Theme Searches", putt: "More Mini Putt", trivia: "More Trivia" };
   const TYPE_BLURB = { wordguess: "More hidden words to guess.", mini: "More quick crosswords.", groups: "More sets of four to sort.", search: "More hidden theme words.", cats: "Endless logic puzzles. A fresh board every time.", putt: "18 easy holes of festive mini golf. Watch out for cats." };
   const SCORED = (H.scored || H.games || []).map(g => ({ ...g, scored: true, name: g.name || TYPE_NAMES[g.type] }));
   // Bonus puzzles sit on "shelves": one home-screen button each.
