@@ -54,11 +54,12 @@ Open `https://<your-username>.github.io/christmas/#check`. It shows each puzzle 
 - In the repository the site files sit at the top level, next to this guide.
 - After your own dry run, open `#check` and tap **Clear this device**, and delete the test rows in the Sheet.
 
-## Scoring (scored list only: 60 points max per puzzle, 240 total with the four samples)
+## Scoring (scored list only: 20 points max per puzzle, 100 total for all five)
 
 | Puzzle | Points |
 |---|---|
-| Word guess | 60 if solved in 1 guess, minus 10 per extra guess; 0 if not solved |
-| Mini crossword | 60 minus 1 per 10 seconds, minus 5 per "Check letters"; at least 20 if solved; 0 if given up |
-| Four groups | 10 per group found, plus 5 per unused mistake if all four are found |
-| Theme search | 60 minus 10 per hint, at least 20; 0 if given up |
+| Word guess | 20 if solved in 1 or 2 guesses, then 16, 12, 8, 4 for guesses 3 to 6; 0 if not solved |
+| Mini crossword | 20 minus 1 per 30 seconds, minus 2 per "Check letters"; at least 7 if solved; 0 if given up |
+| Four groups | 20 for a perfect solve; fewer for mistakes or groups left unfound |
+| Theme search | 20 minus 3 per hint, at least 7; 0 if given up |
+| Carol trivia | 1 point per correct answer (20 questions) |

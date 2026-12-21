@@ -81,7 +81,7 @@
           if (won || n >= T) {
             over = true; draw();
             const share = st.guesses.map(x => score(x, ans).map(s => ({ hit: "🟩", near: "🟨", miss: "⬛" }[s])).join("")).join("\n");
-            ctx.finish({ points: won ? 10 * (T + 1 - n) : 0, solved: won, detail: won ? `${n}/${T}` : `X/${T}`, share, reveal: won ? "" : `The word was ${ans}.` });
+            ctx.finish({ points: won ? Math.max(4, 20 - 4 * Math.max(0, n - 2)) : 0, solved: won, detail: won ? `${n}/${T}` : `X/${T}`, share, reveal: won ? "" : `The word was ${ans}.` });
             return;
           }
         } else if (cur.length < L) cur += k;
@@ -161,7 +161,7 @@
         if (st.letters.some((l, i) => sol[i] && !l)) return;
         if (st.letters.every((l, i) => !sol[i] || l === sol[i])) {
           over = true; draw();
-          const s = ctx.elapsed(), pts = Math.max(20, 60 - Math.floor(s / 10) - 5 * st.checks);
+          const s = ctx.elapsed(), pts = Math.max(7, 20 - Math.floor(s / 30) - 2 * st.checks);
           ctx.finish({ points: pts, solved: true, detail: `${ctx.fmt(s)}${st.checks ? `, ${st.checks} check${st.checks > 1 ? "s" : ""}` : ""}`, share: `Mini solved in ${ctx.fmt(s)}` });
         } else msg.textContent = "Every square is filled, but something isn't right yet.";
       }
@@ -255,7 +255,7 @@
         const emo = { 1: "🟨", 2: "🟩", 3: "🟦", 4: "🟥" };
         const share = st.guesses.map(gs => gs.map(w => emo[lvOf(w)]).join("")).join("\n");
         const n = st.solved.length;
-        ctx.finish({ points: 10 * n + (won ? 5 * (maxM - st.mistakes) : 0), solved: won, detail: won ? `${st.mistakes} mistake${st.mistakes === 1 ? "" : "s"}` : `${n}/4 groups`, share, reveal: won ? "" : "Here are all four groups." });
+        ctx.finish({ points: Math.round((10 * n + (won ? 5 * (maxM - st.mistakes) : 0)) / 3), solved: won, detail: won ? `${st.mistakes} mistake${st.mistakes === 1 ? "" : "s"}` : `${n}/4 groups`, share, reveal: won ? "" : "Here are all four groups." });
       }
       el.addEventListener("click", e => {
         if (over) return;
@@ -340,7 +340,7 @@
         if (hit >= 0 && !st.found.includes(hit)) {
           st.found.push(hit); ctx.save(st);
           say(words[hit].spanner ? "The spanner! ✨" : "Found one!");
-          if (st.found.length === words.length) { over = true; draw(); ctx.finish({ points: Math.max(20, 60 - 10 * st.hints), solved: true, detail: `${st.hints} hint${st.hints === 1 ? "" : "s"}`, share: `Theme search: all ${words.length} found, ${st.hints} hint${st.hints === 1 ? "" : "s"}` }); return; }
+          if (st.found.length === words.length) { over = true; draw(); ctx.finish({ points: Math.max(7, 20 - 3 * st.hints), solved: true, detail: `${st.hints} hint${st.hints === 1 ? "" : "s"}`, share: `Theme search: all ${words.length} found, ${st.hints} hint${st.hints === 1 ? "" : "s"}` }); return; }
         } else if (hit >= 0) say("Already found");
         else if (words.some(w => w.word === word)) say("Right word, wrong spot!");
         else say("Not a theme word");
@@ -592,7 +592,7 @@
       const score = () => st.picks.filter((k, qi) => right(qi, k)).length;
       function finish() {
         over = true; const c = score();
-        ctx.finish({ points: Math.round(60 * c / Q.length), solved: true, detail: `${c}/${Q.length} correct`,
+        ctx.finish({ points: Math.round(20 * c / Q.length), solved: true, detail: `${c}/${Q.length} correct`,
           share: `Carol trivia: ${c}/${Q.length}\n` + st.picks.map((k, qi) => right(qi, k) ? "🟩" : "🟥").join("") });
         draw();
       }

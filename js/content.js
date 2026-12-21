@@ -135,7 +135,7 @@ window.HUB = {
       words: ["DANNY", "TALIA", "SUMMER", "SIMON", "MARY", "MICHELLE", "STEVEN"],
       seed: 7
     },
-    // CAROL TRIVIA (scored): 60 points for all correct.
+    // CAROL TRIVIA (scored): 20 points for all correct.
     // Each question: q, choices (any order; players see them shuffled), answer (must match a choice exactly), fact (optional, shown after answering).
     {
       id: "carols-family",
