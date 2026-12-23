@@ -109,6 +109,7 @@
     phone: [110, 80, `<path d="M20 74L30 36H80L90 74Z" fill="#c8102e" ${O}/><circle cx="55" cy="54" r="12" fill="#fff" ${O}/><path d="M8 30Q10 6 55 6Q100 6 102 30L82 34Q80 22 55 22Q30 22 28 34Z" fill="#c8102e" ${O}/>`],
     bandage: [120, 34, `<path d="M8 20Q60 -8 112 20L108 32Q60 6 12 32Z" fill="#fff" ${O}/><path d="M80 7v12M74 13h12" stroke="#d6223f" stroke-width="5"/>`],
     button: [120, 72, `<path d="M30 36Q30 8 60 8Q90 8 90 36Z" fill="#ff2d3f" ${O}/><rect x="8" y="34" width="104" height="34" rx="8" fill="#5d6b65" ${O}/><path d="M42 20q6 -6 14 -6" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>`],
+    brush: [60, 150, `<rect x="24" y="62" width="12" height="86" rx="6" fill="#d9783f" ${O}/><path d="M18 40H42V66H18Z" fill="#c9cfd4" ${O}/><path d="M18 42Q12 20 30 4Q48 20 42 42Z" fill="#d6223f" ${O}/>`],
     granny: [220, 400, `<g fill="#b9b3ac" ${O}><path d="M78 340h26v42H70q0 -12 8 -16zM118 340h26v26q10 4 10 16h-36z"/><circle cx="62" cy="146" r="16"/><circle cx="158" cy="146" r="16"/><circle cx="110" cy="78" r="26"/><circle cx="110" cy="140" r="52"/></g><path d="M66 196Q110 176 154 196L176 346Q110 362 44 346Z" fill="#7b4fa3" ${O}/><path d="M110 200V352" stroke="${INK}" stroke-width="3"/><g fill="#ffd9ec"><circle cx="122" cy="236" r="6"/><circle cx="122" cy="272" r="6"/><circle cx="122" cy="308" r="6"/></g><path d="M66 190Q110 216 154 190L148 212Q110 232 72 212Z" fill="#ef7fb0" ${O}/><path d="M72 212Q36 240 24 284M150 212Q186 232 178 270" stroke="${INK}" stroke-width="28" fill="none" stroke-linecap="round"/><path d="M72 212Q36 240 24 284M150 212Q186 232 178 270" stroke="#7b4fa3" stroke-width="21" fill="none" stroke-linecap="round"/><circle cx="22" cy="290" r="13" fill="${SKIN}" ${O}/><path d="M162 304Q178 256 196 304" stroke="${INK}" stroke-width="5" fill="none"/><rect x="150" y="302" width="58" height="42" rx="9" fill="#2f8f83" ${O}/><circle cx="179" cy="316" r="5" fill="#f2b84b"/><circle cx="178" cy="276" r="13" fill="${SKIN}" ${O}/><path d="M110 112Q150 98 150 138Q148 180 110 182Q72 180 70 138Q70 98 110 112Z" fill="${SKIN}"/><g fill="#fff" fill-opacity=".55" stroke="#7c1d2e" stroke-width="4"><circle cx="91" cy="136" r="15"/><circle cx="129" cy="136" r="15"/><path d="M106 136h8" fill="none"/></g><circle cx="89" cy="138" r="5" fill="${INK}"/><circle cx="127" cy="138" r="5" fill="${INK}"/><path d="M96 164Q110 172 124 164" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`],
     ring: [190, 76, `<path d="M95 6A88 32 0 1 0 95.1 6ZM95 24A48 13 0 1 1 94.9 24Z" fill="#fff" fill-rule="evenodd" ${O}/><path d="M95 58q-22 0 -36 -5l-26 12q26 9 62 9zM131 53l26 12q26 -10 25 -28h-40q0 10 -11 16z" fill="#e8475f"/>`],
     fin: [100, 90, `<path d="M8 88Q30 20 92 4Q70 44 84 88Z" fill="#7d93a0" ${O}/><path d="M34 76q8 -28 26 -44" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>`],
@@ -173,6 +174,13 @@
     <path d="M146 106Q152 134 176 150" stroke="${INK}" stroke-width="25"/><path d="M146 106Q152 134 176 150" stroke="${TABBY}" stroke-width="19"/><path d="M151 122Q156 134 164 142" stroke="${GINGER}" stroke-width="19"/><path d="M178 152h6" stroke="${INK}" stroke-width="24"/><path d="M178 152h6" stroke="${CREAM}" stroke-width="18"/>
     <path d="M112 176Q92 190 74 184" stroke="${INK}" stroke-width="25"/><path d="M112 176Q92 190 74 184" stroke="${CREAM}" stroke-width="19"/><path d="M150 182h36" stroke="${INK}" stroke-width="25"/><path d="M150 182h36" stroke="${CREAM}" stroke-width="19"/>
     <g transform="translate(132 66) rotate(4) scale(1.05)">${catHead("patches", true)}</g><g transform="translate(248 146) rotate(28) scale(1.05)">${catHead("stripes", true)}</g></svg>`;
+
+  // Tiny, the monkeys' enormous friend: blue-grey fur, a green jumper and orange earmuffs. The arms and face are separate parts.
+  const TINY_FUR = "#6f7fa8", tinySvg = `<svg width="460" height="430" viewBox="0 0 460 430" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M136 330Q120 398 128 412H214V340ZM324 330Q340 398 332 412H246V340Z" fill="${TINY_FUR}" ${O}/><path d="M118 420Q112 392 150 394Q208 392 212 420ZM342 420Q348 392 310 394Q252 392 248 420Z" fill="#c9cfe4" ${O}/>
+    <path d="M230 128Q352 132 366 238Q372 340 332 364Q230 392 128 364Q88 340 94 238Q108 132 230 128Z" fill="#3f9a62" ${O}/><path d="M128 364Q230 392 332 364L336 340Q230 368 124 340Z" fill="#2d7849" ${O}/><path d="M104 262Q230 290 356 262" stroke="#fdf6ea" stroke-width="9" stroke-dasharray="2 20"/><path d="M230 296V340M210 307L250 329M250 307L210 329" stroke="#fdf6ea" stroke-width="7"/>
+    <g data-al transform="translate(122 186)"><path d="M0 0Q-40 60 -34 150" stroke="${INK}" stroke-width="66"/><path d="M0 0Q-40 60 -34 150" stroke="${TINY_FUR}" stroke-width="59"/><path d="M0 0Q-26 36 -33 80" stroke="#3f9a62" stroke-width="59"/><circle cx="-34" cy="166" r="35" fill="#c9cfe4" ${O}/></g><g data-ar transform="translate(338 186)"><path d="M0 0Q40 60 34 150" stroke="${INK}" stroke-width="66"/><path d="M0 0Q40 60 34 150" stroke="${TINY_FUR}" stroke-width="59"/><path d="M0 0Q26 36 33 80" stroke="#3f9a62" stroke-width="59"/><circle cx="34" cy="166" r="35" fill="#c9cfe4" ${O}/></g>
+    <path d="M150 96Q152 20 230 18Q308 20 310 96Q312 172 230 174Q148 172 150 96Z" fill="${TINY_FUR}" ${O}/><path d="M208 22Q222 0 232 18Q246 2 252 24" fill="${TINY_FUR}" ${O}/><path d="M168 92Q172 60 206 66Q230 74 254 66Q288 60 292 92Q306 160 230 164Q154 160 168 92Z" fill="#c9cfe4"/><path d="M146 92Q144 10 230 8Q316 10 314 92" stroke="${INK}" stroke-width="13"/><path d="M146 92Q144 10 230 8Q316 10 314 92" stroke="#f2b84b" stroke-width="7"/><circle cx="146" cy="98" r="25" fill="#e8772e" ${O}/><circle cx="314" cy="98" r="25" fill="#e8772e" ${O}/><g data-f></g></svg>`;
+  const tinyFace = (eye, mouth) => `${eye === "shut" ? `<path d="M190 98q11 -12 22 0M248 98q11 -12 22 0" stroke="${INK}" stroke-width="6"/>` : `<circle cx="201" cy="95" r="${eye === "wide" ? 14 : 9}" fill="${eye === "wide" ? "#fff" : INK}" stroke="${INK}" stroke-width="4"/><circle cx="259" cy="95" r="${eye === "wide" ? 14 : 9}" fill="${eye === "wide" ? "#fff" : INK}" stroke="${INK}" stroke-width="4"/>${eye === "wide" ? `<circle cx="201" cy="95" r="6" fill="${INK}"/><circle cx="259" cy="95" r="6" fill="${INK}"/>` : ""}`}<path d="M221 116q4 5 7 0M233 116q4 5 7 0" stroke="${INK}" stroke-width="5"/>${{ smile: `<path d="M196 130Q230 158 264 130" stroke="${INK}" stroke-width="6"/>`, open: `<path d="M194 128H266Q258 160 230 160Q202 160 194 128Z" fill="#7c1d2e" ${O}/>`, oh: `<ellipse cx="230" cy="142" rx="13" ry="14" fill="#7c1d2e" ${O}/>`, sad: `<path d="M202 150Q230 126 258 150" stroke="${INK}" stroke-width="6"/>` }[mouth]}`;
 
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -247,7 +255,7 @@
       anims = []; props.forEach(q => q.el.remove()); props = [];
       cast.slice(3).forEach(m => m.el.remove()); cast = M;
       const c = card(); if (c) c.style.transform = "";
-      flicker(0);
+      flicker(0); lights.style.transform = lights.style.opacity = ""; const h1 = document.querySelector(".tv h1"); if (h1) h1.style.visibility = "";
       M.forEach(m => {
         if (m.el.parentNode !== layer) layer.appendChild(m.el);
         const r = REST[m.who], a = ARMS[r.arms];
@@ -380,6 +388,17 @@
       const wipe = p => [g, f].forEach(k => { const R = Math.max(1, reach * p), hole = k.createRadialGradient(cx, cy, Math.max(0, R - 60 * s), cx, cy, R); hole.addColorStop(0, "#000"); hole.addColorStop(1, "transparent"); k.globalCompositeOperation = "destination-out"; k.fillStyle = hole; k.beginPath(); k.arc(cx, cy, R, 0, 6.3); k.fill(); });
       return { dead: a.el, glass: b.el, wipe };
     }
+    // Swap the title for loose letters that can be moved about. Each one knows its way home. settle() brings the real title back.
+    function looseTitle() {
+      const h1 = document.querySelector(".tv h1"), node = h1.firstChild, look = getComputedStyle(h1), list = [];
+      [...node.data].forEach((ch, i) => {
+        if (!ch.trim()) return; const g = document.createRange(); g.setStart(node, i); g.setEnd(node, i + 1); const b = g.getBoundingClientRect(), el = document.createElement("div");
+        el.className = "ap"; el.textContent = ch; el.style.cssText = `font:${look.fontWeight} ${look.fontSize}/${b.height}px ${look.fontFamily};color:${look.color};text-shadow:${look.textShadow}`;
+        const q = addProp(el, b.left + b.width / 2, b.top + b.height / 2, 1 / s, 3); list.push(Object.assign(q, { ch, hx: q.x, hy: q.y, size: parseFloat(look.fontSize), rank: i }));
+      });
+      h1.style.visibility = "hidden"; return list;
+    }
+    const goBack = (q, ms = 600, up = 40) => { const r0 = q.r % 360; q.r = r0 > 180 ? r0 - 360 : r0; return toss(q, q.hx, q.hy, up * s, ms, -q.r).then(() => { q.r = 0; }); };
     const flicker = on => lights.classList.toggle("flicker", !!on);
     // Throw a prop to (x, y) along an arc.
     function toss(q, x, y, up = 90, ms = 650, spin = 360) {
@@ -538,8 +557,14 @@
       },
 
       async mexicanWave() {
-        M.forEach(m => { pose(m, "down"); face(m, "open", "smile"); }); await wait(400);
-        for (let n = 0; n < 4; n++) await all((n % 2 ? [C, B, A] : [A, B, C]).map(async (m, i) => { await wait(i * 220); pose(m, "up"); face(m, "happy", "open"); await hop(m, m.x, m.y, 60 * s, 460); await pose(m, "down"); }));
+        const letters = looseTitle(), x0 = Math.min(...letters.map(q => q.x)), x1 = Math.max(...letters.map(q => q.x)); M.forEach(m => { pose(m, "down"); face(m, "open", "smile"); }); say(B, "Do the wave!", 900); await wait(1000);
+        // It rolls through the monkeys and the title letters together, there and back, getting bigger.
+        for (let n = 0; n < 4; n++) {
+          const back = n % 2, at = x => 1300 * (back ? x1 - x : x - x0) / (x1 - x0 || 1), size = 26 + n * 9;
+          await all([...letters.map(async q => { await wait(at(q.x)); await run(420, p => { q.y = q.hy - Math.sin(p * Math.PI) * size * s; q.r = Math.sin(p * 6.283) * (back ? -7 : 7); }); q.y = q.hy; q.r = 0; }),
+            ...M.map(async m => { await wait(at(m.x)); face(m, "happy", "open"); pose(m, "up", "up", 170); await tween(m, { sy: 1.1, y: home(m.i).y - 42 * s }, 230, outEase); await tween(m, { sy: 1, y: home(m.i).y }, 230); await pose(m, "down"); })]);
+        }
+        M.forEach(m => pose(m, "up")); await say(B, "Wooo!", 900);
       },
 
       // Two on the bottom, one on top, for a moment.
@@ -851,6 +876,75 @@
         await run(1500, p => { nap.r = Math.sin(p * 12) * .6; }); const back = hatSpot(owner); say(owner, "Shhh…", 800); await toss(hat, back.x, back.y, 40 * s, 800, -6); wear(owner, hat); for (let i = 0; i < 2; i++) rise("z", nx + (i ? 95 : 0) * s, y - 170 * s, 1500); await wait(1500); await tween(nap, { o: 0 }, 500);
       },
 
+      // They pull the title apart and spell something else with its letters.
+      async titleScramble() {
+        const letters = looseTitle(), W = innerWidth, y = home(1).y, has = text => { const left = letters.map(q => q.ch.toLowerCase()); return [...text.toLowerCase()].every(c => { if (c === " ") return true; const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }); };
+        const said = shuffle(["Maple Syrup", "Try Pizza", "Silly Cats", "Sparkly Hats", "Slapstick", "Happy Cats", "Warm Puzzles"].filter(has)).slice(0, 2), mid = (Math.min(...letters.map(q => q.hx)) + Math.max(...letters.map(q => q.hx))) / 2, ty = letters[0].hy;
+        M.forEach(m => { m.ly = -4; face(m, "open", "smile"); pose(m, "belly"); }); await say(B, "I have an idea…", 1000);
+        // Keep the monkeys jumping and swatting while the letters fly.
+        const jump = async ms => { const n = Math.round(ms / 480); for (let i = 0; i < n; i++) { M.forEach((m, j) => { if ((i + j) % 2) { pose(m, "up"); hop(m, m.x, y, 70 * s, 400); } else pose(m, "out"); }); await wait(480); } };
+        M.forEach(m => { m.z = 4; face(m, "happy", "open"); });
+        for (const [turn, text] of said.entries()) {
+          const free = letters.slice(), row = []; for (const c of text) { if (c === " ") { row.push(null); continue; } const i = free.findIndex(q => q.ch === c), k = i >= 0 ? i : free.findIndex(q => q.ch.toLowerCase() === c.toLowerCase()), q = free.splice(k, 1)[0]; q.el.textContent = c; row.push(q); }
+          const size = letters[0].size, wide = q => q ? q.el.offsetWidth + size * .03 : size * .34, total = row.reduce((v, q) => v + wide(q), 0); let x = mid - total / 2; const jobs = [];
+          row.forEach((q, i) => { const w = wide(q); if (q) { const to = x + w / 2; jobs.push(wait(i * 60).then(() => toss(q, to, ty, rnd(20, 90) * s, 900, -(q.r % 360) + pick([0, 360, -360])).then(() => { q.r = 0; }))); } x += w; });
+          // Spare letters lie in a heap on either side.
+          free.forEach((q, i) => { const side = i % 2 ? 1 : -1, tx = W / 2 + side * (W * .19 + (i >> 1) / 9 * W * .22); q.el.textContent = q.ch; jobs.push(wait(rnd(0, 400)).then(() => toss(q, tx, y - q.size * .3, rnd(40, 110) * s, 850, rnd(-80, 80)))); });
+          await all([...jobs, jump(1500)]); M.forEach(m => { pose(m, "up"); face(m, "happy", "smile"); }); burst(mid, ty, 8, "star", .6); await wait(turn ? 2300 : 2500);
+        }
+        M.forEach(m => { face(m, "wide", "oh"); pose(m, "hat"); }); await say(C, "Quick, put it back!", 900); letters.forEach(q => { q.el.textContent = q.ch; });
+        await all([...letters.map((q, i) => wait(i * 45).then(() => goBack(q, 700, 70))), jump(1900)]); M.forEach(m => { pose(m, "belly"); m.ly = 0; face(m, "happy", "smile"); }); await wait(600);
+      },
+
+      // An enormous friend drops by. Tiny means well, but things break.
+      async tinyVisits() {
+        const W = innerWidth, y = home(1).y, letters = looseTitle(), c = card(), K = 1.02, el = document.createElement("div"); el.className = "ap"; el.innerHTML = tinySvg; const tiny = addProp(el, W + 300 * s, y - 212 * s * K, K, 3), base = tiny.y, arms = { l: 0, r: 0 };
+        const mood = (eye, mouth) => { el.querySelector("[data-f]").innerHTML = tinyFace(eye, mouth); }, reach = (to, ms = 260) => { const a = { ...arms }; return run(ms, p => { arms.l = a.l + ((to.l ?? a.l) - a.l) * p; arms.r = a.r + ((to.r ?? a.r) - a.r) * p; el.querySelector("[data-al]").setAttribute("transform", `translate(122 186) rotate(${arms.l})`); el.querySelector("[data-ar]").setAttribute("transform", `translate(338 186) rotate(${arms.r})`); }); };
+        const quake = (n = 1) => run(260, p => { const d = Math.sin(p * 22) * 5 * n * (1 - p); c.style.transform = `translateY(${d}px)`; letters.forEach((q, i) => { if (!q.loose) q.y = q.hy + Math.sin(p * 20 + i) * 4 * n * (1 - p); }); M.forEach(m => { m.y = y - Math.abs(Math.sin(p * Math.PI)) * 14 * s * n; }); }).then(() => { c.style.transform = ""; });
+        const stomp = async (x, steps, soft) => { const x0 = tiny.x; for (let i = 0; i < steps; i++) { const a = x0 + (x - x0) * i / steps, b = x0 + (x - x0) * (i + 1) / steps; await run(soft ? 300 : 380, p => { tiny.x = a + (b - a) * p; tiny.y = base - Math.sin(p * Math.PI) * 26 * s; tiny.r = Math.sin(p * Math.PI) * (i % 2 ? 5 : -5); }); if (!soft) quake(); } tiny.r = 0; tiny.y = base; };
+        const talk = (text, ms) => say({ x: tiny.x, y: base - 130 * s }, text, ms);
+        mood("open", "smile"); M.forEach(m => { face(m, "wide", "oh"); pose(m, "belly"); }); await quake(.7); await wait(350); await quake(1); await wait(300); M.forEach(m => { m.lx = 5; face(m, "happy", "open"); }); say(B, "It's Tiny!", 900);
+        const spot = home(2).x + 350 * s; await stomp(spot, 5); mood("shut", "open"); await wait(150);
+        // A friendly wave goes straight through the title.
+        const swept = letters.filter(q => q.hx > spot - 330 * s).slice(-9), hit = swept.length ? swept : letters.slice(-7); talk("Hi, guys!", 800); await reach({ r: -150 }, 260); hit.forEach((q, i) => { q.loose = true; q.z = 5; toss(q, spot + 175 * s + (W - 70 * s - spot - 175 * s) * i / Math.max(1, hit.length - 1), y - q.size * .3, rnd(40, 100) * s, 800, rnd(-140, 140)); });
+        burst(spot + 130 * s, letters[0].hy, 8, "star", .6); await reach({ r: -115 }, 180); await reach({ r: -150 }, 180); await wait(450); mood("wide", "oh"); await reach({ r: 0 }); await talk("Oops!", 800);
+        // Turning round to look, Tiny leans on the scoreboard.
+        M.forEach(m => face(m, "wide", "smile")); mood("open", "sad"); let tilt = 0; const lean = to => { const a = tilt; return run(420, p => { tilt = a + (to - a) * p; c.style.transform = `rotate(${tilt}deg)`; }); };
+        reach({ l: -8, r: 14 }); tween(tiny, { r: 7, y: base + 14 * s }, 420); await lean(1.5); mood("wide", "oh"); await talk("Sorry!", 800);
+        // Standing up in a hurry, right into the holly.
+        tween(tiny, { r: 0, y: base - 42 * s }, 260); reach({ l: 155, r: -155 }, 260); await wait(230); burst(spot, 60 * s, 10, "star", .7); await run(500, p => { lights.style.transform = `translateY(${30 * s * p}px) rotate(${1.1 * p}deg)`; lights.style.opacity = 1 - .55 * p; }); tween(tiny, { y: base }, 300, fallEase); await reach({ l: 0, r: 0 }); mood("open", "sad"); await quake(1.2); c.style.transform = `rotate(${tilt}deg)`; await talk("I broke Christmas…", 1200);
+        // Nothing three monkeys can't fix.
+        M.forEach(m => { face(m, "happy", "smile"); m.lx = 0; }); await say(B, "We've got this!", 900); M.forEach(m => { m.z = 6; });
+        const fix = async (m, x) => { await walk(m, x, y, 620); pose(m, "up"); }; await all([fix(C, spot + 250 * s), wait(200).then(() => fix(A, home(0).x - 120 * s))]);
+        await all([...hit.map((q, i) => wait(i * 110).then(() => goBack(q, 650, 60)).then(() => { q.loose = false; })), hop(C, C.x, y, 80 * s, 500).then(() => hop(C, C.x, y, 80 * s, 500)), lean(0), run(1100, p => { lights.style.transform = `translateY(${30 * s * (1 - p)}px) rotate(${1.1 * (1 - p)}deg)`; lights.style.opacity = .45 + .55 * p; })]);
+        c.style.transform = lights.style.transform = lights.style.opacity = ""; mood("shut", "open"); flicker(1); burst(spot, y - 300 * s, 10, "star", .7);
+        // A careful hug, and a careful goodbye.
+        await all([walk(C, spot - 120 * s, y, 560), walk(A, home(0).x, y, 420), walk(B, spot - 235 * s, y, 420)]); reach({ l: -38, r: 34 }); [B, C].forEach(m => { pose(m, "out"); face(m, "shut", "smile"); m.r = 5; }); heart(null, spot - 80 * s, y - 300 * s); heart(null, spot + 60 * s, y - 330 * s); await talk("Best friends!", 1300);
+        [B, C].forEach(m => { m.r = 0; }); reach({ l: 0, r: 0 }); mood("open", "smile"); flicker(0); allHome(); await talk("I'll tiptoe…", 700); await stomp(W + 320 * s, 6, true);
+        // One last letter lets go.
+        const last = letters[letters.length - 1]; M.forEach(m => { pose(m, "down", "up"); }); await quake(.6); last.z = 5; await toss(last, last.hx + 30 * s, y - last.size * .3, 20 * s, 550, 80); M.forEach(m => { face(m, "happy", "smile"); pose(m, "hip"); }); await wait(500); await goBack(last, 600, 60); await wait(300);
+      },
+
+      // Two of them repaint somebody's total. It is only a sticker over the number: the real score is never touched, and shows again as soon as the sticker goes.
+      async paintTheScore() {
+        const rows = () => [...document.querySelectorAll("#lb tbody tr")], names = rows().map(r => r.cells[1].textContent); if (!names.length) return ANTICS.mixedUpPoses();
+        const name = pick(names), cell = () => { const r = rows().find(r => r.cells[1].textContent === name); return r && r.cells[r.cells.length - 1]; }, fake = pick(["1,000,000", "9,999", "-50", "BANANA"]), look = getComputedStyle(cell()), y = home(1).y;
+        const el = document.createElement("div"); el.className = "ap"; el.style.cssText = `background:#fff;color:#d6223f;font:700 ${look.fontSize}/1.25 ${look.fontFamily};display:flex;justify-content:flex-end;align-items:center`; el.textContent = fake; const cover = addProp(el, 0, 0, 1 / s, 1), long = el.offsetWidth; cover.o = 0;
+        // Follow the row, in case the board refreshes and the order changes.
+        const follow = run(60000, () => { const c = cell(); if (!c) { cover.o = 0; return; } const b = c.getBoundingClientRect(); el.style.width = b.width - 8 + "px"; el.style.height = b.height - 6 + "px"; cover.x = b.right - 4 - (b.width - 8) / 2; cover.y = b.top + b.height / 2; });
+        const [painter, lookout, boss] = shuffle(M), b0 = cell().getBoundingClientRect(), k = .8, fy = Math.max(y + 60 * s, Math.min(innerHeight - 6, b0.bottom + 100 * s)), px = b0.right - Math.max(b0.width, long + 14) - 105 * s, lx = px - 190 * s;
+        [painter, lookout].forEach(m => { face(m, "open", "smile"); m.z = 5; }); face(boss, "shut", "smile"); pose(boss, "belly"); for (const d of [-5, 5]) { painter.lx = lookout.lx = d; await wait(320); } await say(painter, "Psst…", 800); painter.lx = lookout.lx = 0;
+        await all([hop(painter, px, fy, 50 * s, 800, { k }), wait(200).then(() => hop(lookout, lx, fy, 50 * s, 800, { k }))]); const brush = prop("brush", 0, 0, 1, 7); pose(painter, "belly", "out"); attach(brush, painter, 176, 78); pose(lookout, "hat", "down"); lookout.lx = -5;
+        el.textContent = ""; cover.o = 1; await wait(200);
+        for (let i = 1; i <= fake.length; i++) { el.textContent = fake.slice(0, i); await run(210, p => { painter.R = [182, 104, 176 + Math.sin(p * 6.283) * 14, 96 + Math.cos(p * 6.283) * 12, 14, 14, 10]; brush.r0 = 25 + Math.sin(p * 6.283) * 18; }); lookout.lx = i % 2 ? 5 : -5; }
+        face(painter, "happy", "open"); face(lookout, "happy", "open"); pose(lookout, "up"); lookout.lx = 0; say(lookout, "Hee hee!", 900); hop(painter, px, fy, 40 * s, 450); await wait(1500);
+        // Nothing gets past the third one.
+        face(boss, "wide", "oh"); pose(boss, "hip"); boss.ly = 5; await say(boss, "Hey! Who did that?", 1100); [painter, lookout].forEach(m => { face(m, "wide", "oh"); pose(m, "down"); }); brush.on = null; toss(brush, px - 40 * s, fy + 60 * s, 60 * s, 700, 300).then(() => drop(brush)); await say(painter, "Uh-oh…", 900); boss.ly = 3;
+        face(boss, "open", "sad"); pose(boss, "hip", "out"); say(boss, `Give ${name} the real score back!`, 1500); await wait(700); const cloth = attach(prop("cloth", 0, 0, 1, 7), painter, 176, 90); face(painter, "shut", "sad"); face(lookout, "shut", "sad");
+        await run(1500, p => { cover.o = 1 - p; const a = p * 40; painter.R = [182, 104, 176 + Math.cos(a) * 12, 96 + Math.sin(a) * 14, 14, 14, 10]; cloth.ax = 178 + Math.cos(a) * 12; cloth.ay = 92 + Math.sin(a) * 14; }); follow.done = true; cover.o = 0; drop(cloth); burst(b0.left + b0.width / 2, b0.top + b0.height / 2, 6, "star", .5);
+        const hs = [home(painter.i), home(lookout.i)]; await all([painter, lookout].map((m, i) => { pose(m, "down"); return hop(m, hs[i].x, hs[i].y, 40 * s, 700, { k: 1 }); })); face(boss, "happy", "smile"); boss.ly = 0; pose(boss, "belly"); [painter, lookout].forEach(m => { pose(m, "belly"); face(m, "open", "sad"); }); await say(painter, "Sorry!", 1000);
+      },
+
       async cookiesAndMilk() {
         const h = home(1), y = h.y, x = h.x + Math.min(480 * s, innerWidth / 2 - 130 * s), table = prop("snack", x, y - 70 * s, 1, 3); table.o = 0; await tween(table, { o: 1 }, 350);
         const cookies = [-52, -30, -8].map(dx => prop("cookie", x + dx * s, y - 88 * s, 1, 4)); M.forEach(m => { face(m, "wide", "smile"); pose(m, "belly"); m.lx = 5; }); await say(B, "Ooh…", 800);
@@ -1151,7 +1245,7 @@
     if (img.complete && img.naturalWidth) begin(); else { img.addEventListener("load", begin); img.addEventListener("error", begin); }
 
     function stop() {
-      stopped = true; clearTimeout(timer); clearTimeout(blinkTimer); cancelAnimationFrame(raf); anims = []; layer.remove(); lights.innerHTML = ""; flicker(0);
+      stopped = true; clearTimeout(timer); clearTimeout(blinkTimer); cancelAnimationFrame(raf); anims = []; layer.remove(); lights.innerHTML = lights.style.cssText = ""; flicker(0);
       removeEventListener("resize", onResize); removeEventListener("scroll", onScroll);
     }
     return { stop, update, play: next, names };
