@@ -162,16 +162,21 @@
     if (!el.isConnected) return;
     const players = (data.players || []).slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
     if (!players.length) { el.innerHTML = `<p class="note">No scores yet. Be the first!</p>`; return; }
+    el.style.setProperty("--rows", players.length); // the TV page sizes the text so everyone fits on one screen
     let rank = 0, prev = null;
     const rows = players.map((p, i) => { if (p.total !== prev) { rank = i + 1; prev = p.total; } return `<tr class="${p.name.toLowerCase() === me().toLowerCase() && !tv ? "me" : ""}"><td class="rank">${rank}</td><td>${esc(p.name)}</td>${SCORED.map(g => `<td class="n gcol">${p.games && p.games[g.id] != null ? esc(p.games[g.id]) : "–"}</td>`).join("")}<td class="n"><b>${esc(p.total)}</b></td></tr>`; }).join("");
     el.innerHTML = `<table class="board"><thead><tr><th></th><th>Player</th>${SCORED.map(g => `<th class="n gcol">${esc(g.name)}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>${note ? `<p class="note">${esc(note)}</p>` : ""}`;
   }
 
+  // The address people type or scan. If it ever changes, img/qr.svg has to be made again to match.
+  const SITE = "eplawutsky.github.io/christmas";
   function tvBoard() {
     document.body.classList.add("tv");
-    app.innerHTML = `<h1>${esc(H.title)}</h1>${TRIO}<p class="sub">Live leaderboard · updates every 20 seconds</p><div class="card"><div id="lb"><p class="note">Loading…</p></div></div><p style="text-align:center"><a href="#">Back to puzzles</a></p>`;
+    app.innerHTML = `<h1>${esc(H.title)}</h1>${TRIO}<p class="sub">Live leaderboard · updates every 20 seconds</p><div class="tv-row"><div class="card"><div id="lb"><p class="note">Loading…</p></div></div>
+      <aside class="tv-side"><div class="card tv-qr"><h2>Scan to play</h2><img src="img/qr.svg" alt="QR code for ${SITE}"><p>${SITE}</p></div><a href="#">Back to puzzles</a></aside></div>`;
     const el = document.getElementById("lb");
     drawBoard(el, true); tick = setInterval(() => drawBoard(el, true), 20000);
+    if (window.ANTICS) { const antics = window.ANTICS.start(app.querySelector(".trio")); cleanups.push(antics.stop); }
   }
 
   function play(id) {
