@@ -199,6 +199,9 @@
   const foxEye = mood => mood === "shock" ? `<circle cx="160" cy="60" r="9" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="162" cy="60" r="3.5" fill="${INK}"/><ellipse cx="190" cy="92" rx="8" ry="7" fill="#7c1d2e" ${O}/>` : `<circle cx="161" cy="60" r="7" fill="${INK}"/><path d="M142 50L170 47" stroke="${INK}" stroke-width="5"/><path d="M176 90Q194 98 208 86" stroke="${INK}" stroke-width="4"/>`;
   const bigSnowball = `<svg width="220" height="220" viewBox="0 0 220 220" stroke-linecap="round" stroke-linejoin="round" fill="none"><g data-in></g><circle cx="110" cy="110" r="98" fill="#f6fbff" stroke="#8fb4c8" stroke-width="5"/><path d="M40 92Q60 40 112 34M58 160Q100 190 150 172M140 70Q172 92 168 128M82 96Q104 76 124 92M96 140Q116 150 132 136" stroke="#c4dcea" stroke-width="8"/><path d="M52 124l-20 14M52 124l-8 18M160 52l20 -16M160 52l22 2" stroke="#7a4a2a" stroke-width="6"/><circle cx="120" cy="118" r="7" fill="#d6223f"/><circle cx="134" cy="114" r="7" fill="#d6223f"/><path d="M108 124Q96 132 84 124Q94 112 108 124Z" fill="#3da56b"/></svg>`;
 
+  // What the monkeys can spell with the letters of the title. Eugene picked these. Any that need a letter the title hasn't got are skipped.
+  const SPELLS = ["Whisky Puzzles: A Smart Sculpt", "Klutzy Chimps", "Sweaty Chimps", "Kiss a Walrus", "Sticky Paws", "Pizza Party", "Zesty Shrimp", "Sushi Platter", "Stay Up Late", "Claus Party"];
+
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const inOut = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), linear = p => p, fallEase = p => p * p, outEase = p => 1 - (1 - p) * (1 - p);
@@ -893,19 +896,19 @@
 
       // They pull the title apart and spell something else with its letters.
       async titleScramble() {
-        const letters = looseTitle(), W = innerWidth, y = home(1).y, has = text => { const left = letters.map(q => q.ch.toLowerCase()); return [...text.toLowerCase()].every(c => { if (c === " ") return true; const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }); };
-        const said = shuffle(["Maple Syrup", "Try Pizza", "Silly Cats", "Sparkly Hats", "Slapstick", "Happy Cats", "Warm Puzzles"].filter(has)).slice(0, 2), mid = (Math.min(...letters.map(q => q.hx)) + Math.max(...letters.map(q => q.hx))) / 2, ty = letters[0].hy;
+        const letters = looseTitle(), W = innerWidth, y = home(1).y, has = text => { const left = letters.map(q => q.ch.toLowerCase()); return [...text.toLowerCase()].every(c => { if (c === " " || c === ":") return true; const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }); };
+        const said = shuffle(SPELLS.filter(has)).slice(0, 2), mid = (Math.min(...letters.map(q => q.hx)) + Math.max(...letters.map(q => q.hx))) / 2, ty = letters[0].hy;
         M.forEach(m => { m.ly = -4; face(m, "open", "smile"); pose(m, "belly"); }); await say(B, "I have an idea…", 1000);
         // Keep the monkeys jumping and swatting while the letters fly.
         const jump = async ms => { const n = Math.round(ms / 480); for (let i = 0; i < n; i++) { M.forEach((m, j) => { if ((i + j) % 2) { pose(m, "up"); hop(m, m.x, y, 70 * s, 400); } else pose(m, "out"); }); await wait(480); } };
         M.forEach(m => { m.z = 4; face(m, "happy", "open"); });
         for (const [turn, text] of said.entries()) {
-          const free = letters.slice(), row = []; for (const c of text) { if (c === " ") { row.push(null); continue; } const i = free.findIndex(q => q.ch === c), k = i >= 0 ? i : free.findIndex(q => q.ch.toLowerCase() === c.toLowerCase()), q = free.splice(k, 1)[0]; q.el.textContent = c; row.push(q); }
-          const size = letters[0].size, wide = q => q ? q.el.offsetWidth + size * .03 : size * .34, total = row.reduce((v, q) => v + wide(q), 0); let x = mid - total / 2; const jobs = [];
-          row.forEach((q, i) => { const w = wide(q); if (q) { const to = x + w / 2; jobs.push(wait(i * 60).then(() => toss(q, to, ty, rnd(20, 90) * s, 900, -(q.r % 360) + pick([0, 360, -360])).then(() => { q.r = 0; }))); } x += w; });
+          const free = letters.slice(), row = [], extra = [], colon = () => { const el = letters[0].el.cloneNode(), q = addProp(el, mid, -80 * s, letters[0].k, 3); el.textContent = ":"; q.r = 0; extra.push(q); return q; }; for (const c of text) { if (c === " ") { row.push(null); continue; } if (c === ":") { row.push(colon()); continue; } const i = free.findIndex(q => q.ch === c), k = i >= 0 ? i : free.findIndex(q => q.ch.toLowerCase() === c.toLowerCase()), q = free.splice(k, 1)[0]; q.el.textContent = c; row.push(q); }
+          const size = letters[0].size, wide = q => q ? q.el.offsetWidth + size * .03 : size * .34, total = row.reduce((v, q) => v + wide(q), 0), fit = Math.min(1, W * .94 / total); let x = Math.max(W * .03 + total * fit / 2, Math.min(W * .97 - total * fit / 2, mid)) - total * fit / 2; const jobs = [];
+          row.forEach((q, i) => { const w = wide(q) * fit; if (q) { const to = x + w / 2; q.k = fit / s; jobs.push(wait(i * 60).then(() => toss(q, to, ty, rnd(20, 90) * s, 900, -(q.r % 360) + pick([0, 360, -360])).then(() => { q.r = 0; }))); } x += w; });
           // Spare letters lie in a heap on either side.
           free.forEach((q, i) => { const side = i % 2 ? 1 : -1, tx = W / 2 + side * (W * .19 + (i >> 1) / 9 * W * .22); q.el.textContent = q.ch; jobs.push(wait(rnd(0, 400)).then(() => toss(q, tx, y - q.size * .3, rnd(40, 110) * s, 850, rnd(-80, 80)))); });
-          await all([...jobs, jump(1500)]); M.forEach(m => { pose(m, "up"); face(m, "happy", "smile"); }); burst(mid, ty, 8, "star", .6); await wait(turn ? 2300 : 2500);
+          await all([...jobs, jump(1500)]); M.forEach(m => { pose(m, "up"); face(m, "happy", "smile"); }); burst(mid, ty, 8, "star", .6); await wait(turn ? 2300 : 2500); extra.forEach(drop); letters.forEach(q => { q.k = 1 / s; });
         }
         M.forEach(m => { face(m, "wide", "oh"); pose(m, "hat"); }); await say(C, "Quick, put it back!", 900); letters.forEach(q => { q.el.textContent = q.ch; });
         await all([...letters.map((q, i) => wait(i * 45).then(() => goBack(q, 700, 70))), jump(1900)]); M.forEach(m => { pose(m, "belly"); m.ly = 0; face(m, "happy", "smile"); }); await wait(600);
