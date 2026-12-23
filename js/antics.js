@@ -1,5 +1,5 @@
 /* Monkey antics for the TV leaderboard (#board).
-   One random antic starts every 30 to 60 seconds. Every antic plays once before any repeats.
+   One random antic starts every about 30 seconds. Every antic plays once before any repeats.
    New players and new scores on the board get their own celebration as they arrive (EVENTS, near the end).
    Tap or click a monkey to start the next antic right away.
 
@@ -7,7 +7,7 @@
    There is no need to tidy up at the end, because settle() puts the monkeys, props and scoreboard back.
    The one thing that carries over is who is wearing the hat. */
 (function () {
-  const GAP = [30000, 60000], FIRST = 8000, LIMIT = 45000;
+  const GAP = [27000, 33000], FIRST = 8000, LIMIT = 45000;
 
   /* ---------- drawing ---------- */
   const INK = "#4a2a10", FUR = "#c98b3e", SKIN = "#f6d9a8", RED = "#7c1d2e", WOOL = "#fbf7f2";
