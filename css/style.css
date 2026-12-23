@@ -92,8 +92,9 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .board .gcol { display: none; }
 @media (min-width: 560px) { .board .gcol { display: table-cell; } }
 .note { font-size: 14px; color: var(--mute); }
-.tv main { max-width: 1100px; }
+.tv main { max-width: 1100px; padding-bottom: 12px; }
 .tv .board { font-size: clamp(18px, 2.4vw, 30px); }
+.tv .tv-row > .card { margin: 0; }
 .tv .board .gcol { display: table-cell; }
 .tv h1 { font-size: clamp(48px, 6vw, 80px); }
 
@@ -104,6 +105,44 @@ input[type=text] { font: inherit; font-size: 20px; padding: 12px 14px; border-ra
 .trio { text-align: center; margin: 4px auto -6px; }
 .trio img { width: min(300px, 78vw); height: auto; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
 .tv .trio img { width: min(340px, 30vw); }
+
+/* TV page: QR code beside the scores. Text shrinks with the number of players so the page never needs scrolling. */
+.tv-row { display: grid; gap: 28px; align-items: start; }
+.tv-side { text-align: center; }
+.tv-qr { margin: 0 0 12px; padding: 14px; container-type: inline-size; }
+.tv-qr h2 { font-size: clamp(28px, 2.6vw, 50px); }
+.tv-qr img { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.tv-qr p { margin: 0; font-weight: 700; font-size: 12px; font-size: min(5.6cqw, 23px); overflow-wrap: anywhere; } /* sized from the box, so the address always fits */
+@media (max-width: 429px) { .tv .board .gcol { display: none; } }
+@media (min-width: 900px) and (min-height: 560px) {
+  .tv main { max-width: min(1560px, 81vw); padding: 4px 0 0; }
+  .tv h1 { font-size: clamp(36px, min(6vw, 7.4vh), 80px); margin-top: 6px; }
+  .tv .trio img { width: min(340px, 31vh); }
+  .tv .sub { margin: 4px 0 10px; }
+  .tv-row { grid-template-columns: minmax(0, 1fr) clamp(220px, min(21vw, 42vh), 420px); }
+  .tv-row > .card { padding: 8px 18px; }
+  .tv .board { font-size: clamp(14px, min(2.4vw, (100vh - 34px - min(6vw, 7.4vh) - min(152px, 13.9vh) - 130px) / var(--rows, 8) / 2.1), 30px); }
+  .tv .board td { padding: .28em 4px; }
+}
+
+/* TV page: holly garland and monkey antics (js/antics.js) */
+.tv #lights { height: 64px; margin-bottom: -30px; background: none; }
+.tv #lights svg { display: block; }
+.bulb { animation: twinkle 3.2s steps(1) infinite; }
+.bulb:nth-of-type(2) { animation-delay: -.8s; } .bulb:nth-of-type(3) { animation-delay: -1.6s; } .bulb:nth-of-type(4) { animation-delay: -2.4s; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 75% { opacity: .45; } }
+.antics { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; visibility: hidden; }
+.antics.on { visibility: visible; }
+.antics .behind { position: absolute; inset: 0 0 auto 0; height: 100%; overflow: hidden; z-index: 2; }
+.mk { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: 0 0; pointer-events: auto; cursor: pointer; }
+.ap { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
+.ap svg { display: block; overflow: visible; }
+.say { font: 700 46px/1 "Atkinson Hyperlegible", system-ui, sans-serif; color: var(--ink); background: #fff; border: 4px solid #4a2a10; border-radius: 26px; padding: 12px 22px; }
+.say.gold { background: none; border: 0; padding: 0; color: var(--snow); font-size: 72px; text-shadow: 0 3px 0 #0a2a20; }
+.say.sour { color: #ff8a9a; }
+#lights.flicker .bulb { animation-duration: .35s; }
+.say.sign { background: var(--gold); border-radius: 14px; font-size: 64px; padding: 18px 34px; }
+@media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
 .finished .over-hide, .finished .kbh, .finished .cluebar { display: none; }
 .back { background: rgba(255,255,255,.12); border: 0; color: #fff; border-radius: 999px; min-height: 44px; padding: 0 16px; font-weight: 700; }
 .timer { font-variant-numeric: tabular-nums; color: #cfe3da; font-weight: 700; min-width: 4em; text-align: right; }

@@ -36,18 +36,27 @@
 
   /* ---------- scores ---------- */
   function queue() { return ls.get("pending", []); }
-  async function flush() {
+  // Sends waiting results one at a time. Each leaves the queue only once it is saved, so nothing added meanwhile is lost.
+  let flushing = null;
+  const flush = () => flushing || (flushing = send().finally(() => { flushing = null; }));
+  async function send() {
     if (!H.scoresUrl) return;
-    const q = queue(); if (!q.length) return;
-    const left = [];
-    for (const item of q) {
+    let skipped = 0;
+    for (;;) {
+      const item = queue()[skipped]; if (!item) return skipped === 0;
       try {
         const r = await fetch(H.scoresUrl, { method: "POST", body: JSON.stringify(item) });
         const j = await r.json(); if (!j.ok) throw 0;
-      } catch { left.push(item); }
+        const q = queue(); q.splice(skipped, 1); ls.set("pending", q);
+      } catch { skipped++; }
     }
-    ls.set("pending", left);
-    return left.length === 0;
+  }
+  // Signing in puts a player on the leaderboard with 0 points, so the TV can welcome them. "join" is not a puzzle and never scores.
+  function join() {
+    const key = me().toLowerCase(), joined = ls.get("joined", []);
+    if (!H.scoresUrl || !key || joined.includes(key)) return;
+    ls.set("joined", [...joined, key]);
+    ls.set("pending", [...queue(), { name: me(), device, game: "join", points: 0, solved: false, detail: "Signed in", seconds: 0 }]);
   }
   async function board() {
     if (!H.scoresUrl) return null;
@@ -140,7 +149,7 @@
     document.getElementById("wipeyes").addEventListener("click", () => { clearDevice(); toast("This device is cleared"); window.scrollTo(0, 0); home(); });
     app.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => location.hash = b.dataset.go));
     document.getElementById("chg").addEventListener("click", () => nameCard(true));
-    flush().finally(() => drawBoard(document.getElementById("lb"), false));
+    join(); flush().finally(() => drawBoard(document.getElementById("lb"), false));
   }
 
   function more(key) {
@@ -154,24 +163,34 @@
     app.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => location.hash = b.dataset.go));
   }
 
-  async function drawBoard(el, tv) {
+  async function drawBoard(el, tv, onData) {
     if (!el) return;
     let data, note = "";
     try { data = await board(); } catch { data = null; note = "Couldn't reach the shared scoreboard. Showing scores from this device only."; }
+    const source = data ? "shared" : "device";
     if (!data) { data = localBoard(); if (!H.scoresUrl) note = "Shared scores aren't switched on yet, so this shows this device only."; }
     if (!el.isConnected) return;
     const players = (data.players || []).slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
-    if (!players.length) { el.innerHTML = `<p class="note">No scores yet. Be the first!</p>`; return; }
+    const done = () => { if (onData) onData(source, players, SCORED); };
+    if (!players.length) { done(); el.innerHTML = `<p class="note">No scores yet. Be the first!</p>`; return; }
+    el.style.setProperty("--rows", players.length); // the TV page sizes the text so everyone fits on one screen
     let rank = 0, prev = null;
     const rows = players.map((p, i) => { if (p.total !== prev) { rank = i + 1; prev = p.total; } return `<tr class="${p.name.toLowerCase() === me().toLowerCase() && !tv ? "me" : ""}"><td class="rank">${rank}</td><td>${esc(p.name)}</td>${SCORED.map(g => `<td class="n gcol">${p.games && p.games[g.id] != null ? esc(p.games[g.id]) : "–"}</td>`).join("")}<td class="n"><b>${esc(p.total)}</b></td></tr>`; }).join("");
     el.innerHTML = `<table class="board"><thead><tr><th></th><th>Player</th>${SCORED.map(g => `<th class="n gcol">${esc(g.name)}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>${note ? `<p class="note">${esc(note)}</p>` : ""}`;
+    done();
   }
 
+  // The address people type or scan. If it ever changes, img/qr.svg has to be made again to match.
+  const SITE = "eplawutsky.github.io/christmas";
   function tvBoard() {
     document.body.classList.add("tv");
-    app.innerHTML = `<h1>${esc(H.title)}</h1>${TRIO}<p class="sub">Live leaderboard · updates every 20 seconds</p><div class="card"><div id="lb"><p class="note">Loading…</p></div></div><p style="text-align:center"><a href="#">Back to puzzles</a></p>`;
+    app.innerHTML = `<h1>${esc(H.title)}</h1>${TRIO}<p class="sub">Live leaderboard · updates every 20 seconds</p><div class="tv-row"><div class="card"><div id="lb"><p class="note">Loading…</p></div></div>
+      <aside class="tv-side"><div class="card tv-qr"><h2>Scan to play</h2><img src="img/qr.svg" alt="QR code for ${SITE}"><p>${SITE}</p></div><a href="#">Back to puzzles</a></aside></div>`;
     const el = document.getElementById("lb");
-    drawBoard(el, true); tick = setInterval(() => drawBoard(el, true), 20000);
+    const antics = window.ANTICS && window.ANTICS.start(app.querySelector(".trio"));
+    if (antics) cleanups.push(antics.stop);
+    const draw = () => drawBoard(el, true, antics && antics.update);
+    draw(); tick = setInterval(draw, 20000);
   }
 
   function play(id) {
