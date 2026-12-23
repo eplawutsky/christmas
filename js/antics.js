@@ -89,7 +89,6 @@
     snack: [210, 140, `<path d="M36 62V134M174 62V134" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><rect x="6" y="46" width="198" height="20" rx="5" fill="#a5713a" ${O}/><path d="M20 66H190L182 92Q150 80 105 92Q60 80 28 92Z" fill="#b3122e" ${O}/><ellipse cx="76" cy="42" rx="52" ry="8" fill="#fff" ${O}/><path d="M144 6H180L176 46H148Z" fill="#eaf6fa" ${O}/><path data-milk d="M147 16H177L174 44H150Z" fill="#fff"/>`],
     cookie: [40, 40, `<circle cx="20" cy="20" r="17" fill="#d79a4f" ${O}/><g fill="${INK}"><circle cx="14" cy="14" r="3"/><circle cx="26" cy="16" r="3"/><circle cx="18" cy="27" r="3"/><circle cx="28" cy="27" r="2.5"/></g>`],
     ...Object.fromEntries(["#d6223f", "#f2b84b", "#a9dbeb", "#7fe0a0", "#ffffff"].map((c, i) => ["conf" + i, [18, 26, `<rect width="18" height="26" rx="3" fill="${c}"/>`]])),
-    tape: [90, 30, `<path d="M4 3L86 3 82 9 87 15 82 21 86 27 4 27 8 21 3 15 8 9Z" fill="#f3e3b0" stroke="#b99d55" stroke-width="2.5"/>`],
     cloth: [70, 56, `<path d="M6 10Q34 0 64 8Q58 28 66 48Q36 56 8 48Q14 28 6 10Z" fill="#a9dbeb" ${O}/><path d="M18 20q16 6 34 0M18 34q16 6 34 0" stroke="#fff" stroke-width="3" fill="none"/>`],
     grill: [190, 170, `<path d="M50 90L22 164M140 90L168 164M95 100V160" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M14 44H176Q170 108 95 108Q20 108 14 44Z" fill="#33363c" ${O}/><path d="M52 74q8 -12 0 -20M95 82q8 -14 0 -26M138 74q8 -12 0 -20" stroke="#ff8a2b" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="6" y="34" width="178" height="12" rx="6" fill="#9aa4aa" ${O}/>`],
     sausage: [66, 28, `<path d="M8 10Q33 26 58 10" stroke="${INK}" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M8 10Q33 26 58 10" stroke="#b5532c" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M20 11l5 9M32 13l3 9M44 11l2 8" stroke="#6e2a12" stroke-width="3" stroke-linecap="round"/>`],
@@ -109,6 +108,12 @@
     phone: [110, 80, `<path d="M20 74L30 36H80L90 74Z" fill="#c8102e" ${O}/><circle cx="55" cy="54" r="12" fill="#fff" ${O}/><path d="M8 30Q10 6 55 6Q100 6 102 30L82 34Q80 22 55 22Q30 22 28 34Z" fill="#c8102e" ${O}/>`],
     bandage: [120, 34, `<path d="M8 20Q60 -8 112 20L108 32Q60 6 12 32Z" fill="#fff" ${O}/><path d="M80 7v12M74 13h12" stroke="#d6223f" stroke-width="5"/>`],
     button: [120, 72, `<path d="M30 36Q30 8 60 8Q90 8 90 36Z" fill="#ff2d3f" ${O}/><rect x="8" y="34" width="104" height="34" rx="8" fill="#5d6b65" ${O}/><path d="M42 20q6 -6 14 -6" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>`],
+    hammer: [110, 150, `<rect x="48" y="44" width="15" height="102" rx="7" fill="#d9783f" ${O}/><path d="M18 14H74Q96 14 100 32Q84 28 76 46H18Z" fill="#8d9aa5" ${O}/>`],
+    drill: [170, 120, `<path d="M48 52H76L84 108Q68 116 50 108Z" fill="#2c3a44" ${O}/><path d="M22 16H100Q112 18 112 34Q112 52 100 54H22Q12 36 22 16Z" fill="#f2b84b" ${O}/><path d="M112 24L130 29V41L112 46Z" fill="#5d6a75" ${O}/><path d="M130 35H166" stroke="${INK}" stroke-width="9"/><path d="M130 35H166" stroke="#c9d2d9" stroke-width="4"/><path d="M34 26H84" stroke="#fff" stroke-width="5" opacity=".6"/><rect x="42" y="102" width="50" height="16" rx="5" fill="#d6223f" ${O}/>`],
+    wrench: [70, 170, `<path d="M27 64V150Q28 164 36 164Q44 164 44 150V64Q62 54 60 32Q58 16 48 8V34H24V8Q12 16 11 32Q10 54 27 64Z" fill="#aeb9c2" ${O}/>`],
+    toolbox: [200, 130, `<path d="M66 44Q66 12 100 12Q134 12 134 44" stroke="${INK}" stroke-width="15" fill="none"/><path d="M66 44Q66 12 100 12Q134 12 134 44" stroke="#5d6a75" stroke-width="9" fill="none"/><rect x="8" y="44" width="184" height="82" rx="10" fill="#c4152b" ${O}/><path d="M8 76H192" stroke="${INK}" stroke-width="3"/><rect x="84" y="64" width="32" height="26" rx="5" fill="#f2b84b" ${O}/>`],
+    screw: [50, 50, `<circle cx="25" cy="25" r="21" fill="#b8c3cb" ${O}/><path d="M25 11V39M11 25H39" stroke="#3b4750" stroke-width="7" stroke-linecap="round"/>`],
+    shard: [44, 50, `<path d="M8 6L40 16 22 46Z" fill="#dff1fa" fill-opacity=".85" stroke="#8fb4c8" stroke-width="2.5" stroke-linejoin="round"/>`],
     brush: [60, 150, `<rect x="24" y="62" width="12" height="86" rx="6" fill="#d9783f" ${O}/><path d="M18 40H42V66H18Z" fill="#c9cfd4" ${O}/><path d="M18 42Q12 20 30 4Q48 20 42 42Z" fill="#d6223f" ${O}/>`],
     granny: [220, 400, `<g fill="#b9b3ac" ${O}><path d="M78 340h26v42H70q0 -12 8 -16zM118 340h26v26q10 4 10 16h-36z"/><circle cx="62" cy="146" r="16"/><circle cx="158" cy="146" r="16"/><circle cx="110" cy="78" r="26"/><circle cx="110" cy="140" r="52"/></g><path d="M66 196Q110 176 154 196L176 346Q110 362 44 346Z" fill="#7b4fa3" ${O}/><path d="M110 200V352" stroke="${INK}" stroke-width="3"/><g fill="#ffd9ec"><circle cx="122" cy="236" r="6"/><circle cx="122" cy="272" r="6"/><circle cx="122" cy="308" r="6"/></g><path d="M66 190Q110 216 154 190L148 212Q110 232 72 212Z" fill="#ef7fb0" ${O}/><path d="M72 212Q36 240 24 284M150 212Q186 232 178 270" stroke="${INK}" stroke-width="28" fill="none" stroke-linecap="round"/><path d="M72 212Q36 240 24 284M150 212Q186 232 178 270" stroke="#7b4fa3" stroke-width="21" fill="none" stroke-linecap="round"/><circle cx="22" cy="290" r="13" fill="${SKIN}" ${O}/><path d="M162 304Q178 256 196 304" stroke="${INK}" stroke-width="5" fill="none"/><rect x="150" y="302" width="58" height="42" rx="9" fill="#2f8f83" ${O}/><circle cx="179" cy="316" r="5" fill="#f2b84b"/><circle cx="178" cy="276" r="13" fill="${SKIN}" ${O}/><path d="M110 112Q150 98 150 138Q148 180 110 182Q72 180 70 138Q70 98 110 112Z" fill="${SKIN}"/><g fill="#fff" fill-opacity=".55" stroke="#7c1d2e" stroke-width="4"><circle cx="91" cy="136" r="15"/><circle cx="129" cy="136" r="15"/><path d="M106 136h8" fill="none"/></g><circle cx="89" cy="138" r="5" fill="${INK}"/><circle cx="127" cy="138" r="5" fill="${INK}"/><path d="M96 164Q110 172 124 164" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`],
     ring: [190, 76, `<path d="M95 6A88 32 0 1 0 95.1 6ZM95 24A48 13 0 1 1 94.9 24Z" fill="#fff" fill-rule="evenodd" ${O}/><path d="M95 58q-22 0 -36 -5l-26 12q26 9 62 9zM131 53l26 12q26 -10 25 -28h-40q0 10 -11 16z" fill="#e8475f"/>`],
@@ -327,11 +332,11 @@
     function attach(q, m, ax, ay) { Object.assign(q, { on: m, ax, ay, r0: 0 }); render(); return q; }
     function drop(q) { q.el.remove(); props = props.filter(x => x !== q); }
     const above = (m, d = 30) => pt(m, 100, -d);
-    async function say(m, text, ms = 900, cls = "") { const p = m.part ? above(m) : { x: m.x, y: m.y - 110 * s }; const q = words(text, p.x, Math.max(p.y, 70 * s), cls); await tween(q, { y: q.y - 14 * s }, ms, outEase); await tween(q, { o: 0 }, 180); drop(q); }
+    async function say(m, text, ms = 900, cls = "") { const p = m.part ? above(m) : { x: m.x, y: m.y - 110 * s }; const q = words(text, p.x, Math.max(p.y, 70 * s), cls, Math.max(6, (m.z || 0) + 3)); await tween(q, { y: q.y - 14 * s }, ms, outEase); await tween(q, { o: 0 }, 180); drop(q); }
     async function rise(text, x, y, ms = 1500, cls = "gold") { const q = words(text, x, y, cls), dx = rnd(-30, 30); await run(ms, p => { q.y = y - 130 * s * p; q.x = x + dx * p + Math.sin(p * 9) * 8; q.o = 1 - p * p; }); drop(q); }
-    function burst(x, y, n = 9, name = "snow", size = .4) {
+    function burst(x, y, n = 9, name = "snow", size = .4, z = 6) {
       return all(Array.from({ length: n }, async () => {
-        const q = prop(name, x, y, rnd(size * .6, size * 1.3), 6), a = rnd(0, 6.3), d = rnd(60, 150) * s;
+        const q = prop(name, x, y, rnd(size * .6, size * 1.3), z), a = rnd(0, 6.3), d = rnd(60, 150) * s;
         await run(rnd(450, 750), p => { q.x = x + Math.cos(a) * d * p; q.y = y + Math.sin(a) * d * p + 130 * s * p * p; q.o = 1 - p * p; }); drop(q);
       }));
     }
@@ -353,16 +358,16 @@
         await tween(q, { o: 0 }, 180); drop(q);
       }
     }
-    // A smashed LED panel, w by h, hit at (cx, cy): dead black areas, stuck coloured columns and white cracks. Drawn once, then rubbed out by wipe(0 to 1).
+    // A smashed LED panel, w by h, hit at (cx, cy). It comes in two sheets: the dead picture, with black areas and stuck coloured columns, and the cracked glass that lies over it.
     function brokenPanel(w, h, cx, cy) {
-      const q = Math.min(1.5, devicePixelRatio || 1), far = Math.hypot(w, h), sheet = () => {
-        const el = document.createElement("div"), c = document.createElement("canvas"); el.className = "ap"; c.width = w * q; c.height = h * q; c.style.cssText = `display:block;width:${w / s}px;height:${h / s}px;border-radius:${14 / s}px`;
+      const q = Math.min(1.5, devicePixelRatio || 1, 2200 / w), u = Math.max(1, w / 1100), far = Math.hypot(w, h), sheet = () => {
+        const el = document.createElement("div"), c = document.createElement("canvas"); el.className = "ap"; c.width = w * q; c.height = h * q; c.style.cssText = `display:block;width:${w / s}px;height:${h / s}px`;
         el.appendChild(c); const g = c.getContext("2d"); g.scale(q, q); return { el, g };
       };
       const a = sheet(), b = sheet(), rays = Array.from({ length: 13 }, (_, i) => { const t = i / 13 * 6.283 + rnd(-.17, .17); let bend = 0; return [0, .04, .1, .2, .34, .55, 1].map(f => { bend += f ? rnd(-.045, .045) : 0; return [cx + Math.cos(t + bend) * far * f, cy + Math.sin(t + bend) * far * f]; }); });
       const trace = (g, pts) => pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
-      // Whole wedges between cracks go black. Three stay lit, so some of the scores show through.
-      const lit = new Set(shuffle(rays.map((_, i) => i)).slice(0, 3)), g = a.g;
+      // Whole wedges between cracks go black. Four stay lit, so bits of the page show through.
+      const lit = new Set(shuffle(rays.map((_, i) => i)).slice(0, 4)), g = a.g;
       rays.forEach((v, i) => { g.beginPath(); trace(g, [...v, ...rays[(i + 1) % rays.length].slice().reverse()]); g.closePath(); g.fillStyle = lit.has(i) ? "rgba(8,10,18,.38)" : pick(["#07080d", "#0b0d16", "#10121d"]); g.fill(); });
       // A washed-out patch of crossed lines along the top edge, with a stepped outline.
       const mx = cx < w / 2 ? w * rnd(.5, .6) : w * rnd(.05, .15), mw = w * .3, mh = h * rnd(.26, .36);
@@ -371,22 +376,20 @@
       for (let x = mx; x < mx + mw; x += rnd(4, 11)) { g.fillStyle = pick(["#23222c", "#23222c", "#c23b43", "#3158c9"]); g.globalAlpha = rnd(.4, .95); g.fillRect(x, 0, rnd(1, 3.5), mh); } g.restore();
       // Stuck columns come in bunches. Most run the full height, others start or stop at a break.
       for (let x = rnd(0, 12); x < w;) {
-        const n = 2 + Math.floor(rnd(0, 9)); for (let k = 0; k < n && x < w; k++, x += rnd(2.5, 8)) {
-          const cut = h * rnd(.2, .75), way = Math.random(), top = way < .3 ? cut : 0, end = way > .75 ? cut : h; g.globalAlpha = rnd(.55, 1); g.fillStyle = pick(["#ff3b3b", "#ff3b3b", "#35e06a", "#35e06a", "#3f7bff", "#3f7bff", "#4fe3ff", "#f4f6ff", "#f4f6ff", "#ff9a2e"]); g.fillRect(x, top, pick([1, 1, 1.5, 2, 3]), end - top);
+        const n = 2 + Math.floor(rnd(0, 9)); for (let k = 0; k < n && x < w; k++, x += rnd(2.5, 8) * u) {
+          const cut = h * rnd(.2, .75), way = Math.random(), top = way < .3 ? cut : 0, end = way > .75 ? cut : h; g.globalAlpha = rnd(.55, 1); g.fillStyle = pick(["#ff3b3b", "#ff3b3b", "#35e06a", "#35e06a", "#3f7bff", "#3f7bff", "#4fe3ff", "#f4f6ff", "#f4f6ff", "#ff9a2e"]); g.fillRect(x, top, pick([1, 1, 1.5, 2, 3]) * u, end - top);
         } x += rnd(10, w * .075);
       }
       g.globalAlpha = 1;
       // The glass: long cracks, forks, and a crushed web around the hit.
-      const f = b.g; f.lineCap = f.lineJoin = "round"; const line = (pts, wide, alpha) => { f.beginPath(); trace(f, pts); f.strokeStyle = `rgba(20,26,36,${alpha * .5})`; f.lineWidth = wide + 1.6; f.stroke(); f.strokeStyle = `rgba(255,255,255,${alpha})`; f.lineWidth = wide; f.stroke(); };
+      const f = b.g; f.lineCap = f.lineJoin = "round"; const line = (pts, thin, alpha) => { const wide = thin * u; f.beginPath(); trace(f, pts); f.strokeStyle = `rgba(20,26,36,${alpha * .5})`; f.lineWidth = wide + 1.6; f.stroke(); f.strokeStyle = `rgba(255,255,255,${alpha})`; f.lineWidth = wide; f.stroke(); };
       rays.forEach((v, i) => {
         line(v, rnd(1.2, 2.4), .95); const [x, y] = v[3 + i % 2], t = Math.atan2(y - cy, x - cx) + rnd(.18, .4) * (i % 2 ? 1 : -1), l = far * rnd(.12, .4); line([[x, y], [x + Math.cos(t) * l * .5, y + Math.sin(t) * l * .5], [x + Math.cos(t + .08) * l, y + Math.sin(t + .08) * l]], 1, .75);
         const next = rays[(i + 1) % rays.length]; [1, 2, 3, 4].forEach(j => { if (Math.random() < 1.05 - j * .17) line([v[j], next[j]], .9, .8); });
       });
       for (let i = 0; i < 46; i++) { const t = rnd(0, 6.3), d = far * .045 * Math.sqrt(Math.random()), u = t + rnd(-1.2, 1.2), l = rnd(4, 18) * s * 1.4; line([[cx + Math.cos(t) * d, cy + Math.sin(t) * d], [cx + Math.cos(t) * d + Math.cos(u) * l, cy + Math.sin(t) * d + Math.sin(u) * l]], rnd(.8, 1.8), .9); }
       const glow = f.createRadialGradient(cx, cy, 0, cx, cy, far * .06); glow.addColorStop(0, "rgba(255,255,255,.85)"); glow.addColorStop(1, "rgba(255,255,255,0)"); f.fillStyle = glow; f.fillRect(0, 0, w, h);
-      const reach = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - cx, y - cy))) + 60 * s;
-      const wipe = p => [g, f].forEach(k => { const R = Math.max(1, reach * p), hole = k.createRadialGradient(cx, cy, Math.max(0, R - 60 * s), cx, cy, R); hole.addColorStop(0, "#000"); hole.addColorStop(1, "transparent"); k.globalCompositeOperation = "destination-out"; k.fillStyle = hole; k.beginPath(); k.arc(cx, cy, R, 0, 6.3); k.fill(); });
-      return { dead: a.el, glass: b.el, wipe };
+      return { dead: a.el, glass: b.el };
     }
     // Swap the title for loose letters that can be moved about. Each one knows its way home. settle() brings the real title back.
     function looseTitle() {
@@ -956,35 +959,43 @@
         M.forEach(m => { m.lx = 0; }); tween(table, { o: 0 }, 400); await allHome(620); M.forEach(m => { const r = REST[m.who]; pose(m, r.arms, r.arms, 120); face(m, r.eye, r.mouth); }); await wait(500); await say(B, "Wasn't us.", 1300);
       },
 
-      // A stray shot hits the inside of the screen. They come up to the glass and put it right.
+      // A stray shot breaks the TV itself: the whole picture goes, page and all. The monkeys come up to the glass with their tools and swap the panel.
       async crackedScreen() {
-        const golf = Math.random() < .5, [thrower, ducker, helper] = shuffle(M), r = document.querySelector(".tv .card").getBoundingClientRect(), y = home(1).y;
-        const ix = r.left + r.width * .42, iy = r.top + Math.min(r.height * .45, innerHeight * .3), big = Math.min(1.7, innerHeight * .3 / (240 * s)), floor = iy + 228 * s * big;
+        const golf = Math.random() < .5, [thrower, ducker, helper] = shuffle(M), W = innerWidth, H = innerHeight, y = home(1).y, ix = W * .46, iy = H * .4, big = Math.max(1, Math.min(4, H * .44 / (240 * s))), floor = H * .95;
         const p0 = pt(thrower, 170, 30), q = prop(golf ? "golf" : "snow", p0.x, p0.y, 1.6, 8); face(thrower, "happy", "open"); face(ducker, "open", "smile");
         if (golf) { const club = prop("club", 0, 0, 1, 5); pose(thrower, "belly", "across"); attach(club, thrower, 150, 168); q.x = thrower.x + 82 * s; q.y = y - 20 * s; await tween(club, { r0: 55 }, 500); await tween(club, { r0: -60 }, 90); wait(900).then(() => drop(club)); }
         else { await pose(thrower, "down", "up", 350); pose(thrower, "out", "out", 120); }
-        const x0 = q.x, y0 = q.y; tween(ducker, { sy: .6, sx: 1.12 }, 200);
-        await run(620, p => { q.x = x0 + (ix - x0) * p; q.y = y0 + (iy - y0) * p - 200 * s * 4 * p * (1 - p) * .6; q.k = 1.6 + p * p * 5; q.r += 14; });
-        drop(q); burst(ix, iy, 16, golf ? "star" : "snow", .9);
-        // The scoreboard breaks like a real LED panel. Only the card is covered, so the QR code still scans.
-        const pw = r.width, ph = Math.min(r.height, innerHeight - r.top), panel = brokenPanel(pw, ph, ix - r.left, iy - r.top);
-        const dead = addProp(panel.dead, r.left + pw / 2, r.top + ph / 2, 1, 1), glass = addProp(panel.glass, dead.x, dead.y, 1, 2); dead.o = 0;
+        // Straight at the viewer, getting bigger all the way.
+        const x0 = q.x, y0 = q.y; tween(ducker, { sy: .6, sx: 1.12 }, 200); await run(620, p => { q.x = x0 + (ix - x0) * p; q.y = y0 + (iy - y0) * p - 200 * s * 4 * p * (1 - p) * .6; q.k = 1.6 + p * p * 11; q.r += 14; }); drop(q);
+        const panel = brokenPanel(W, H, ix, iy), dead = addProp(panel.dead, W / 2, H / 2, 1, 9), glass = addProp(panel.glass, W / 2, H / 2, 1, 10), c = card(); dead.o = 0; burst(ix, iy, 16, "shard", 1.3, 13);
         // The picture cuts out, struggles back for a moment, then dies.
-        wait(120).then(async () => { dead.o = .85; await wait(260); dead.o = .3; await wait(420); await tween(dead, { o: 1 }, 160); });
-        const bang = words("CRACK!", ix, iy - 130 * s, "sign", 8), c = card(); tween(ducker, { sy: 1, sx: 1 }, 200);
-        await run(420, p => { c.style.transform = `translate(${Math.sin(p * 50) * 9 * (1 - p)}px,${Math.cos(p * 43) * 6 * (1 - p)}px)`; }); c.style.transform = "";
-        M.forEach(m => { face(m, "wide", "oh"); pose(m, "hear"); m.ly = 5; }); await wait(900); drop(bang); await say(thrower, "Uh-oh…", 900);
-        // Up to the glass.
-        const spots = [[ducker, -190], [helper, 0], [thrower, 190]]; M.forEach(m => { m.z = 5; pose(m, "down"); }); helper.z = 4;
-        await all(spots.map(async ([m, dx], i) => { await wait(i * 180); await hop(m, ix + dx * s * big, floor, 50 * s, 650, { k: big }); m.ly = 0; m.lx = -Math.sign(dx) * 5; }));
-        pose(ducker, "belly", "out"); pose(thrower, "out", "belly"); pose(helper, "hat"); await wait(700); await say(helper, "Hmm…", 900);
-        face(helper, "open", "smile"); pose(helper, "up", "down"); const tapes = [[-55, -30, 25], [40, -45, -35], [0, 15, 8]].map(([dx, dy, a]) => [prop("tape", ix + dx * s, iy + dy * s, .1, 2), a]);
-        for (const [t, a] of tapes) { t.r = a - 30; await tween(t, { k: 1.5, r: a }, 200); await wait(260); } await say(ducker, "Nope.", 800);
-        // Tape was never going to work, so they rub it better, from the middle outwards.
-        tapes.forEach(([t]) => toss(t, t.x + rnd(-80, 80) * s, floor + 40 * s, 40 * s, 600, 200).then(() => drop(t))); M.forEach(m => { face(m, "shut", "smile"); }); const cloths = M.map((m, i) => attach(prop("cloth", 0, 0, 1, 7), m, 100, 60));
-        await run(3200, p => { panel.wipe(p); spots.forEach(([m], i) => { const a = p * 34 + i * 2, x = Math.cos(a) * 34, yy = Math.sin(a) * 26; m.L = [30, 100, 80 + x, 40 + yy, 15, 15, 0]; m.R = [170, 100, 120 + x, 40 + yy, 15, 15, 0]; cloths[m.i].ax = 100 + x; cloths[m.i].ay = 32 + yy; m.r = Math.sin(a) * 3; }); });
-        drop(dead); drop(glass); cloths.forEach(drop); M.forEach(m => { m.r = 0; m.lx = 0; face(m, "happy", "open"); pose(m, "up"); }); burst(ix, iy, 12, "star", .8); await say(helper, "Good as new!", 1200);
-        await all(M.map((m, i) => { const h = home(m.i); return wait(i * 120).then(() => hop(m, h.x, h.y, 40 * s, 600, { k: 1 })); }));
+        wait(120).then(async () => { dead.o = .85; await wait(260); dead.o = .3; await wait(420); await tween(dead, { o: 1 }, 160); }); tween(ducker, { sy: 1, sx: 1 }, 200);
+        await run(520, p => { const d = 1 - p; glass.x = dead.x = W / 2 + Math.sin(p * 50) * 12 * d; glass.y = dead.y = H / 2 + Math.cos(p * 43) * 9 * d; c.style.transform = `translate(${Math.sin(p * 50) * 12 * d}px,${Math.cos(p * 43) * 9 * d}px)`; }); c.style.transform = ""; dead.x = glass.x = W / 2; dead.y = glass.y = H / 2;
+        M.forEach(m => { face(m, "wide", "oh"); pose(m, "hear"); }); await wait(1300);
+        // Up to the glass, in front of the damage.
+        const step = 250 * s * big, spots = [[ducker, ix - step], [helper, ix], [thrower, ix + step]]; M.forEach(m => { m.z = 14; pose(m, "down"); });
+        await all(spots.map(async ([m, x], i) => { await wait(i * 160); await hop(m, x, floor, 50 * s, 700, { k: big }); m.ly = -4; })); pose(helper, "hat"); await say(thrower, "Uh-oh…", 900);
+        const box = prop("toolbox", ix + step * .52, -90 * s * big, big, 15); await toss(box, ix + step * .52, floor - 62 * s * big, 0, 480, 0); run(260, p => { glass.y = H / 2 + Math.sin(p * 20) * 5 * (1 - p); }); M.forEach(m => face(m, "open", "smile")); await say(helper, "Tools!", 750);
+        // First try: hit it.
+        const hold = (name, m) => { const o = attach(prop(name, 0, 0, big * .95, 16), m, 172, 72); pose(m, "belly", "up"); return o; }, hammer = hold("hammer", helper), wrench = hold("wrench", ducker), drill = hold("drill", thrower); hammer.r0 = 20;
+        for (let i = 0; i < 3; i++) { await tween(hammer, { r0: 45 }, 150); await tween(hammer, { r0: -45 }, 80); const at = pt(helper, 120, -8); burst(at.x, at.y, 7, "spark", .9, 17); run(300, p => { dead.o = 1 - .45 * Math.sin(p * Math.PI); dead.x = W / 2 + Math.sin(p * 40) * 10 * (1 - p); glass.x = dead.x; }); await wait(260); } face(ducker, "wide", "sad"); await say(ducker, "Not helping!", 800);
+        // Then properly. Out come the four corner screws, and the broken glass drops off.
+        const edge = 58 * s * big, corners = [[edge, edge], [edge, H - edge], [W - edge, edge], [W - edge, H - edge]], screws = corners.map(([x, yy]) => { const o = prop("screw", x, yy, big * 1.1, 12); o.o = 0; tween(o, { o: 1 }, 250); return o; }), lx = 200 * s * big, rx = W - 200 * s * big;
+        drop(hammer); pose(helper, "hip"); [ducker, thrower].forEach(m => { face(m, "open", "smile"); }); await all([hop(ducker, lx, floor, 40 * s, 600), hop(thrower, rx, floor, 40 * s, 600)]); pose(thrower, "belly", "up"); pose(ducker, "belly", "up");
+        const buzz = words("BZZZT!", rx - 40 * s, floor - 330 * s * big, "sign", 17); buzz.k = .8;
+        await run(1300, p => { screws.forEach(o => { o.r = -p * 1100; o.k = big * (1.1 + p * .35); }); drill.r0 = Math.sin(p * 120) * 4; wrench.r0 = Math.sin(p * 26) * 38; buzz.r = Math.sin(p * 90) * 3; }); drop(buzz);
+        screws.forEach((o, i) => toss(o, o.x + (i < 2 ? 60 : -60) * s, H + 90 * s, 50 * s, 700, 300)); face(helper, "wide", "oh"); pose(helper, "up"); await run(260, p => { glass.r = Math.sin(p * 9) * .8; });
+        await tween(glass, { r: 7, y: H * 1.75 }, 800, fallEase); glass.o = 0; for (const f of [.2, .5, .8]) burst(W * f, H - 30 * s, 7, "shard", 1.2, 13); run(320, p => { dead.y = H / 2 + Math.sin(p * 24) * 8 * (1 - p); }); await say(helper, "Got it!", 700);
+        // The new panel slides up from below, and the picture comes back with it.
+        drill.o = wrench.o = 0; const el = document.createElement("div"); el.className = "ap"; el.style.cssText = `width:${W / s}px;height:${H / s}px;box-sizing:border-box;border:${9 / s}px solid #cfe6f2;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.28) 38%,rgba(255,255,255,.1) 46%,rgba(255,255,255,0) 54%,rgba(255,255,255,.2) 62%,rgba(255,255,255,0) 68%)`;
+        const pane = addProp(el, W / 2, H * 1.5, 1, 11), tag = words("NEW!", W * .72, H * 1.2, "sign", 12); tag.r = 8; await all([hop(ducker, ix - step, floor, 40 * s, 550), hop(thrower, ix + step, floor, 40 * s, 550)]); M.forEach(m => { pose(m, "up"); face(m, "shut", "sad"); m.ly = -4; }); say(helper, "Heave… ho!", 1500);
+        const lift = v => { pane.y = H * (1.5 - v); tag.y = pane.y - H * .3; dead.el.style.clipPath = `inset(0 0 ${v * 100}% 0)`; }; let from = 0;
+        for (const to of [.34, .68, 1]) { M.forEach(m => tween(m, { sy: .9 }, 160)); await wait(180); M.forEach(m => tween(m, { sy: 1.06 }, 420)); await run(460, p => lift(from + (to - from) * p), inOut); from = to; await wait(90); } drop(dead); drop(glass); M.forEach(m => { m.sy = 1; face(m, "open", "smile"); });
+        // Screws back in, sticker off, done.
+        drill.o = 1; pose(thrower, "belly", "up"); await hop(thrower, rx, floor, 40 * s, 520); screws.forEach((o, i) => { [o.x, o.y] = corners[i]; o.r = 0; o.k = big * 1.6; }); const again = words("BZZZT!", rx - 40 * s, floor - 330 * s * big, "sign", 17); again.k = .8;
+        await run(950, p => { screws.forEach(o => { o.r = p * 1000; o.k = big * (1.6 - p * .5); }); drill.r0 = Math.sin(p * 90) * 4; again.r = Math.sin(p * 70) * 3; }); drop(again); toss(tag, W * .8, H + 120 * s, 120 * s, 800, 200).then(() => drop(tag));
+        M.forEach(m => { face(m, "happy", "open"); pose(m, "up"); }); drill.o = 0; burst(W * .5, H * .4, 12, "star", 1, 17); await run(500, p => { pane.o = 1 - p; screws.forEach(o => { o.o = 1 - p; }); }); await say(helper, "Good as new!", 1100);
+        [drill, wrench].forEach(drop); tween(box, { o: 0 }, 300); await all(M.map((m, i) => { const h = home(m.i); return wait(i * 120).then(() => hop(m, h.x, h.y, 40 * s, 600, { k: 1 })); }));
       },
 
       async barbecue() {
