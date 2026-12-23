@@ -50,6 +50,7 @@ Open `https://<your-username>.github.io/christmas/#check`. It shows each puzzle 
 - The TV page (`#board`) shows a QR code for the game address, `img/qr.svg`. If the address ever changes, that picture and `SITE` in `js/app.js` need to change too.
 - Full screen: Android phones switch to full screen on the first tap. iPhones and iPads can't do that for web pages, so suggest Share › **Add to Home Screen**: the icon then opens the puzzles full screen like an app.
 - Put `…/christmas/#board` on a TV or laptop for a live leaderboard that refreshes every 20 seconds.
+- When someone types their name, a row with the game "join" and 0 points is added to the Sheet. It puts them on the leaderboard so the monkeys can welcome them. It is not a puzzle and adds no points.
 - The monkeys on the TV page do something new every 30 to 60 seconds. Tap or click one to make it happen right away. To change the timing or add an antic, see `js/antics.js`.
 - Each player types their first name once. Two people can share a tablet: tap "Not you?" to switch players.
 - In the repository the site files sit at the top level, next to this guide.
