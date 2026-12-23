@@ -151,6 +151,29 @@
   };
 
   const STILL = { r: 0, k: 1, sx: 1, sy: 1, sw: 0, pv: 239, h: 0, lx: 0, ly: 0, tail: 0, hook: 0, gait: 0, pace: 1, ph: 0, z: 2, busy: false };
+  /* ---------- the family cats ---------- */
+  // Two real cats, drawn from a photo. To swap who is who, swap the two names here.
+  const CATS = { patches: "Ruby", stripes: "Coal" };
+  const TABBY = "#8d7152", BAND = "#2c2119", GINGER = "#e08a45", CREAM = "#fdf6ea";
+  const catHead = (kind, asleep) => `<g stroke-linejoin="round" stroke-linecap="round"><path d="M-33 -12L-37 -50L-12 -33ZM33 -12L37 -50L12 -33Z" fill="${BAND}" ${O}/><path d="M-30 -20L-32 -40L-19 -30ZM30 -20L32 -40L19 -30Z" fill="#d9a58c"/><ellipse rx="38" ry="33" fill="${TABBY}" ${O}/>
+    ${kind === "patches" ? `<path d="M3 -32Q26 -32 34 -12Q36 0 30 6Q12 8 4 -2Q-1 -16 3 -32Z" fill="${GINGER}"/>` : ""}<g stroke="${BAND}" stroke-width="5" fill="none"><path d="M-13 -29L-10 -16M0 -31V-15${kind === "patches" ? "" : "M13 -29L10 -16"}M-36 -2L-24 0M-34 10L-23 8M36 -2L25 0M34 10L23 8"/></g>
+    <path d="M-20 14Q-10 4 0 7Q10 4 20 14Q18 32 0 32Q-18 32 -20 14Z" fill="${CREAM}"/>${asleep ? `<path d="M-23 -1Q-15 6 -7 -1M7 -1Q15 6 23 -1" stroke="${INK}" stroke-width="4" fill="none"/>` : `<g fill="#cfe07a" stroke="${INK}" stroke-width="2.5"><ellipse cx="-15" cy="-3" rx="8" ry="9"/><ellipse cx="15" cy="-3" rx="8" ry="9"/></g><ellipse cx="-13" cy="-3" rx="3.2" ry="7" fill="${INK}"/><ellipse cx="17" cy="-3" rx="3.2" ry="7" fill="${INK}"/>`}
+    <path d="M-5 9H5L0 15Z" fill="#c4705f" stroke="${INK}" stroke-width="2"/><path d="M0 15Q-1 22 -9 20M0 15Q1 22 9 20" stroke="${INK}" stroke-width="2.5" fill="none"/><path d="M-20 14L-46 9M-20 19L-45 22M20 14L46 9M20 19L45 22" stroke="#fff" stroke-width="1.8" opacity=".85"/></g>`;
+  // A running cat, facing right. The legs, tail and head are separate parts so it can gallop.
+  const catRun = kind => {
+    const leg = (x, back) => `<g data-leg transform="translate(${x} 104)"><path d="M0 0V34" stroke="${INK}" stroke-width="23"/><path d="M0 0V34" stroke="${back ? "#74593d" : TABBY}" stroke-width="17"/><path d="M-7 10H7M-7 20H7" stroke="${BAND}" stroke-width="4"/>${kind === "patches" && !back ? `<path d="M0 12V20" stroke="${GINGER}" stroke-width="16" stroke-linecap="butt"/>` : ""}<path d="M0 36h5" stroke="${INK}" stroke-width="21"/><path d="M0 36h5" stroke="${CREAM}" stroke-width="15"/></g>`;
+    return `<svg width="230" height="160" viewBox="0 0 230 160" stroke-linecap="round" stroke-linejoin="round" fill="none"><g data-tail transform="translate(42 86)"><path d="M0 0Q-34 -6 -28 -52" stroke="${INK}" stroke-width="21"/><path d="M0 0Q-34 -6 -28 -52" stroke="${TABBY}" stroke-width="15"/><path d="M-17 -11l-9 8M-28 -28l-9 2" stroke="${BAND}" stroke-width="6"/><path d="M-28 -46V-52" stroke="${BAND}" stroke-width="15"/></g>${leg(62, 1)}${leg(142, 1)}
+      <path d="M34 92Q34 60 74 60H140Q172 62 172 92Q172 120 140 120H70Q34 120 34 92Z" fill="${TABBY}" ${O}/><path d="M60 63Q54 78 58 92M80 61Q74 78 78 94M100 61Q95 78 98 94M120 61Q115 76 118 92" stroke="${BAND}" stroke-width="7"/>
+      ${kind === "patches" ? `<path d="M42 78Q54 70 62 84Q64 104 48 108Q36 100 42 78Z" fill="${GINGER}"/><path d="M72 58H142Q164 60 168 80Q162 102 140 104Q104 96 76 104Q66 82 72 58Z" fill="#c4152b" ${O}/><circle cx="92" cy="92" r="3" fill="#ffd9d9"/><circle cx="110" cy="90" r="3" fill="#ffd9d9"/>` : ""}${leg(78)}${leg(156)}<g data-head transform="translate(178 62)">${catHead(kind)}</g></svg>`;
+  };
+  // Curled up together on a cushion, the way they were in the photo.
+  const catNap = `<svg width="330" height="220" viewBox="0 0 330 220" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M22 176Q10 150 40 148H290Q322 150 310 178Q320 208 288 210H44Q12 208 22 176Z" fill="#e9d6b4" ${O}/><path d="M40 180H292" stroke="#cdb489" stroke-width="4"/>
+    <path d="M46 160Q28 92 86 72Q132 62 158 104L160 168H60Z" fill="${TABBY}" ${O}/><path d="M56 140Q52 108 78 104Q86 130 72 160H60Z" fill="${GINGER}"/><path d="M50 128Q50 82 92 70Q134 66 156 100Q150 116 128 114Q100 92 78 104Q62 118 62 146Z" fill="#c4152b" ${O}/>
+    <path d="M96 172Q92 118 158 112Q240 104 272 150Q280 172 262 178H116Q98 180 96 172Z" fill="${TABBY}" ${O}/><path d="M120 128Q112 148 118 172M142 118Q132 144 138 172M166 114Q156 140 160 170M190 112Q184 134 186 156" stroke="${BAND}" stroke-width="8"/>
+    <path d="M146 106Q152 134 176 150" stroke="${INK}" stroke-width="25"/><path d="M146 106Q152 134 176 150" stroke="${TABBY}" stroke-width="19"/><path d="M151 122Q156 134 164 142" stroke="${GINGER}" stroke-width="19"/><path d="M178 152h6" stroke="${INK}" stroke-width="24"/><path d="M178 152h6" stroke="${CREAM}" stroke-width="18"/>
+    <path d="M112 176Q92 190 74 184" stroke="${INK}" stroke-width="25"/><path d="M112 176Q92 190 74 184" stroke="${CREAM}" stroke-width="19"/><path d="M150 182h36" stroke="${INK}" stroke-width="25"/><path d="M150 182h36" stroke="${CREAM}" stroke-width="19"/>
+    <g transform="translate(132 66) rotate(4) scale(1.05)">${catHead("patches", true)}</g><g transform="translate(248 146) rotate(28) scale(1.05)">${catHead("stripes", true)}</g></svg>`;
+
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const inOut = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), linear = p => p, fallEase = p => p * p, outEase = p => 1 - (1 - p) * (1 - p);
@@ -789,6 +812,43 @@
         paw.style.transform = ""; tailed.tail = 1; face(tailed, "wide", "open"); pose(tailed, "up"); say(tailed, "Yikes!", 700); tailed.z = 5; await hop(tailed, tailed.x, y, 120 * s, 700); [A, C].forEach(m => { face(m, "happy", "open"); pose(m, "belly"); });
         heart(null, cat.x, cat.y - 80 * s); await wait(600); await stroll(right > 0 ? W + 100 * s : -100 * s, fast * 1.15); watch.done = true; drop(cat);
         M.forEach(m => { m.lx = m.ly = 0; }); face(tailed, "open", "sad"); pose(tailed, "hip"); await wait(700);
+      },
+
+      // Ruby and Coal run off with the hat. The chase goes round the screen, then back the other way.
+      async catChase() {
+        const W = innerWidth, H = innerHeight, y = home(1).y, f = floorSize(), owner = wearerOf(), order = [owner, ...M.filter(m => m !== owner)];
+        const cats = ["patches", "stripes"].map(kind => { const el = document.createElement("div"); el.className = "ap"; el.innerHTML = catRun(kind); const q = addProp(el, -400 * s, y, 1, 5); return Object.assign(q, { kind, legs: [...el.querySelectorAll("[data-leg]")], tail: el.querySelector("[data-tail]"), head: el.querySelector("[data-head]"), at: [...el.querySelectorAll("[data-leg]")].map(n => +n.getAttribute("transform").match(/[\d.]+/)[0]) }); });
+        const [ruby, coal] = cats, big = 1.18, ground = (q, base, k) => base - 72 * s * k * big;
+        // Pose a cat part way through its stride. w counts strides and dir is 1 for right, -1 for left.
+        const gallop = (q, w, dir, base, k) => {
+          const c = Math.sin(w * 6.283); q.k = k * big; q.y = ground(q, base, k) - Math.abs(Math.sin(w * 6.283 + .6)) * 20 * s * k; q.r = -c * 5 * dir; q.el.firstElementChild.style.transform = dir < 0 ? "scaleX(-1)" : "";
+          q.legs.forEach((n, i) => n.setAttribute("transform", `translate(${q.at[i]} 104) rotate(${(i % 2 ? -1 : 1) * c * 46 + (i > 1 ? 9 : -9)})`)); q.tail.setAttribute("transform", `translate(42 86) rotate(${-24 + c * 14})`); q.head.setAttribute("transform", `translate(178 ${62 + c * 3}) scale(${dir} 1)`);
+        };
+        const still = (q, base, k = 1) => { q.k = k * big; q.y = ground(q, base, k); q.r = 0; q.legs.forEach((n, i) => n.setAttribute("transform", `translate(${q.at[i]} 104)`)); };
+        // Everyone runs across in a line. The first to go is at the front.
+        const race = async (line, dir, base, k, ms, shouts = []) => {
+          const gap = 215 * s * k, from = dir > 0 ? -160 * s * k : W + 160 * s * k, trip = W + 320 * s * k + gap * (line.length - 1); line.forEach(q => { q.x = -2000; if (q.part) { q.k = k; q.y = base; q.gait = 1; q.pace = 2; q.lx = dir * 5; q.r = dir * 7; } });
+          shouts.forEach(([when, m, text]) => wait(ms * when).then(() => { const q = words(text, m.x, base - 262 * s * k, "", 8); return run(850, () => { q.x = Math.max(120 * s, Math.min(W - 120 * s, m.x)); q.y = base - 262 * s * k; }).then(() => drop(q)); }));
+          await run(ms, p => line.forEach((q, i) => { q.x = from + dir * (trip * p - gap * i); if (!q.part) gallop(q, p * ms / 420 + i * .3, dir, base, k); })); line.forEach(q => { q.x = -2000; if (q.part) { q.gait = 0; q.r = 0; q.lx = 0; } });
+        };
+        // In they stroll, looking innocent.
+        M.forEach(m => { face(m, "open", "smile"); pose(m, "belly"); m.lx = -5; }); const stop = home(0).x - 175 * s;
+        await run(1700, p => cats.forEach((q, i) => { q.x = -140 * s + (stop - i * 215 * s + 140 * s) * p; gallop(q, p * 3 + i * .3, 1, y, 1); q.r *= .4; })); cats.forEach(q => still(q, y)); say({ x: ruby.x + 30 * s, y: y - 90 * s }, "Mrrp?", 800); heart(null, coal.x + 30 * s, y - 150 * s); await wait(900);
+        // One leap and the hat is gone.
+        const x0 = ruby.x; let hat; ruby.z = 7; M.forEach(m => { m.lx = 0; });
+        await run(620, p => { ruby.x = x0 + (owner.x - x0) * p; gallop(ruby, .1, 1, y - 190 * s * Math.sin(p * Math.PI * .72), 1); if (p > .8 && !hat) { hat = takeHat(); hat.z = 8; } if (hat) { hat.x = ruby.x + 88 * s; hat.y = ruby.y - 8 * s; } });
+        const carry = run(30000, () => { const way = ruby.el.firstElementChild.style.transform ? -1 : 1; hat.x = ruby.x + way * 104 * s * ruby.k; hat.y = ruby.y + 10 * s * ruby.k; hat.k = .8 * ruby.k; hat.r = way * 14; });
+        face(owner, "wide", "oh"); pose(owner, "hat"); say(owner, "Hey!", 700); const from = [ruby.x, coal.x, y - 120 * s];
+        await run(1100, p => { gallop(ruby, p * 2.6, 1, from[2] + (y - from[2]) * Math.min(1, p * 5), 1); gallop(coal, p * 2.6 + .3, 1, y, 1); ruby.x = from[0] + (W + 260 * s - from[0]) * p; coal.x = from[1] + (W + 60 * s - from[1]) * p; }); ruby.z = 5;
+        M.forEach(m => { face(m, "open", "open"); pose(m, "out"); m.gait = 1; m.pace = 2; m.z = 6; m.lx = 5; }); await all(order.map((m, i) => { const a = m.x, far = W + 200 * s; return run(1500, p => { m.x = a + (far - a) * Math.max(0, p * 1.25 - i * .1); }); }));
+        // Along the floor one way, then back again with the cats doing the chasing.
+        await race([ruby, coal, ...order], -1, H, f, 3400, [[.42, order[0], CATS.patches + "!"], [.62, order[1], CATS.stripes + "!"]]); await wait(350);
+        M.forEach(m => { face(m, "wide", "open"); pose(m, "up"); }); await race([...order, coal, ruby], 1, H, f, 3200, [[.3, order[1], "Wrong way!"]]);
+        // Home, puffed out, and there they are.
+        carry.done = true; const nx = Math.min(home(2).x + 330 * s, W - 190 * s), bed = document.createElement("div"); bed.className = "ap"; bed.innerHTML = catNap; const nap = addProp(bed, nx, y - 98 * s, 1, 3); nap.o = 0; hat.x = nx - 30 * s; hat.y = y - 196 * s; hat.k = .8; hat.r = 6; hat.z = 5; hat.o = 0; tween(nap, { o: 1 }, 700); tween(hat, { o: 1 }, 700);
+        M.forEach((m, i) => { m.k = 1; m.y = y; m.r = 0; m.x = -(100 + (2 - i) * 170) * s; face(m, "shut", "open"); pose(m, "belly"); }); await all(M.map(m => walk(m, home(m.i).x, y, W / 2.6))); M.forEach(m => { pose(m, "hip"); face(m, "open", "sad"); }); await say(B, "Where did they go?", 1000);
+        for (let i = 0; i < 2; i++) rise("z", nx + (i ? 95 : 0) * s, y - 170 * s, 1800); M.forEach(m => { m.lx = 5; face(m, "wide", "oh"); }); await wait(700); M.forEach(m => { face(m, "happy", "smile"); pose(m, "belly"); }); heart(null, nx, y - 215 * s); await say(C, "Aww…", 1000);
+        await run(1500, p => { nap.r = Math.sin(p * 12) * .6; }); const back = hatSpot(owner); say(owner, "Shhh…", 800); await toss(hat, back.x, back.y, 40 * s, 800, -6); wear(owner, hat); for (let i = 0; i < 2; i++) rise("z", nx + (i ? 95 : 0) * s, y - 170 * s, 1500); await wait(1500); await tween(nap, { o: 0 }, 500);
       },
 
       async cookiesAndMilk() {
