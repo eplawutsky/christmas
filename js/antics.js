@@ -322,6 +322,41 @@
         await tween(q, { o: 0 }, 180); drop(q);
       }
     }
+    // A smashed LED panel, w by h, hit at (cx, cy): dead black areas, stuck coloured columns and white cracks. Drawn once, then rubbed out by wipe(0 to 1).
+    function brokenPanel(w, h, cx, cy) {
+      const q = Math.min(1.5, devicePixelRatio || 1), far = Math.hypot(w, h), sheet = () => {
+        const el = document.createElement("div"), c = document.createElement("canvas"); el.className = "ap"; c.width = w * q; c.height = h * q; c.style.cssText = `display:block;width:${w / s}px;height:${h / s}px;border-radius:${14 / s}px`;
+        el.appendChild(c); const g = c.getContext("2d"); g.scale(q, q); return { el, g };
+      };
+      const a = sheet(), b = sheet(), rays = Array.from({ length: 13 }, (_, i) => { const t = i / 13 * 6.283 + rnd(-.17, .17); let bend = 0; return [0, .04, .1, .2, .34, .55, 1].map(f => { bend += f ? rnd(-.045, .045) : 0; return [cx + Math.cos(t + bend) * far * f, cy + Math.sin(t + bend) * far * f]; }); });
+      const trace = (g, pts) => pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+      // Whole wedges between cracks go black. Three stay lit, so some of the scores show through.
+      const lit = new Set(shuffle(rays.map((_, i) => i)).slice(0, 3)), g = a.g;
+      rays.forEach((v, i) => { g.beginPath(); trace(g, [...v, ...rays[(i + 1) % rays.length].slice().reverse()]); g.closePath(); g.fillStyle = lit.has(i) ? "rgba(8,10,18,.38)" : pick(["#07080d", "#0b0d16", "#10121d"]); g.fill(); });
+      // A washed-out patch of crossed lines along the top edge, with a stepped outline.
+      const mx = cx < w / 2 ? w * rnd(.5, .6) : w * rnd(.05, .15), mw = w * .3, mh = h * rnd(.26, .36);
+      g.save(); g.beginPath(); trace(g, [[mx, 0], [mx + mw, 0], [mx + mw, mh * .55], [mx + mw * .72, mh * .55], [mx + mw * .72, mh], [mx + mw * .3, mh], [mx + mw * .3, mh * .75], [mx, mh * .75]]); g.clip(); g.fillStyle = "#e9e6ea"; g.fillRect(mx, 0, mw, mh);
+      for (let y = 0; y < mh; y += rnd(4, 9)) { g.fillStyle = pick(["#23222c", "#b0383f", "#6b6673", "#c9862e"]); g.globalAlpha = rnd(.35, .9); g.fillRect(mx, y, mw, rnd(1, 3)); }
+      for (let x = mx; x < mx + mw; x += rnd(4, 11)) { g.fillStyle = pick(["#23222c", "#23222c", "#c23b43", "#3158c9"]); g.globalAlpha = rnd(.4, .95); g.fillRect(x, 0, rnd(1, 3.5), mh); } g.restore();
+      // Stuck columns come in bunches. Most run the full height, others start or stop at a break.
+      for (let x = rnd(0, 12); x < w;) {
+        const n = 2 + Math.floor(rnd(0, 9)); for (let k = 0; k < n && x < w; k++, x += rnd(2.5, 8)) {
+          const cut = h * rnd(.2, .75), way = Math.random(), top = way < .3 ? cut : 0, end = way > .75 ? cut : h; g.globalAlpha = rnd(.55, 1); g.fillStyle = pick(["#ff3b3b", "#ff3b3b", "#35e06a", "#35e06a", "#3f7bff", "#3f7bff", "#4fe3ff", "#f4f6ff", "#f4f6ff", "#ff9a2e"]); g.fillRect(x, top, pick([1, 1, 1.5, 2, 3]), end - top);
+        } x += rnd(10, w * .075);
+      }
+      g.globalAlpha = 1;
+      // The glass: long cracks, forks, and a crushed web around the hit.
+      const f = b.g; f.lineCap = f.lineJoin = "round"; const line = (pts, wide, alpha) => { f.beginPath(); trace(f, pts); f.strokeStyle = `rgba(20,26,36,${alpha * .5})`; f.lineWidth = wide + 1.6; f.stroke(); f.strokeStyle = `rgba(255,255,255,${alpha})`; f.lineWidth = wide; f.stroke(); };
+      rays.forEach((v, i) => {
+        line(v, rnd(1.2, 2.4), .95); const [x, y] = v[3 + i % 2], t = Math.atan2(y - cy, x - cx) + rnd(.18, .4) * (i % 2 ? 1 : -1), l = far * rnd(.12, .4); line([[x, y], [x + Math.cos(t) * l * .5, y + Math.sin(t) * l * .5], [x + Math.cos(t + .08) * l, y + Math.sin(t + .08) * l]], 1, .75);
+        const next = rays[(i + 1) % rays.length]; [1, 2, 3, 4].forEach(j => { if (Math.random() < 1.05 - j * .17) line([v[j], next[j]], .9, .8); });
+      });
+      for (let i = 0; i < 46; i++) { const t = rnd(0, 6.3), d = far * .045 * Math.sqrt(Math.random()), u = t + rnd(-1.2, 1.2), l = rnd(4, 18) * s * 1.4; line([[cx + Math.cos(t) * d, cy + Math.sin(t) * d], [cx + Math.cos(t) * d + Math.cos(u) * l, cy + Math.sin(t) * d + Math.sin(u) * l]], rnd(.8, 1.8), .9); }
+      const glow = f.createRadialGradient(cx, cy, 0, cx, cy, far * .06); glow.addColorStop(0, "rgba(255,255,255,.85)"); glow.addColorStop(1, "rgba(255,255,255,0)"); f.fillStyle = glow; f.fillRect(0, 0, w, h);
+      const reach = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - cx, y - cy))) + 60 * s;
+      const wipe = p => [g, f].forEach(k => { const R = Math.max(1, reach * p), hole = k.createRadialGradient(cx, cy, Math.max(0, R - 60 * s), cx, cy, R); hole.addColorStop(0, "#000"); hole.addColorStop(1, "transparent"); k.globalCompositeOperation = "destination-out"; k.fillStyle = hole; k.beginPath(); k.arc(cx, cy, R, 0, 6.3); k.fill(); });
+      return { dead: a.el, glass: b.el, wipe };
+    }
     const flicker = on => lights.classList.toggle("flicker", !!on);
     // Throw a prop to (x, y) along an arc.
     function toss(q, x, y, up = 90, ms = 650, spin = 360) {
@@ -770,18 +805,19 @@
       // A stray shot hits the inside of the screen. They come up to the glass and put it right.
       async crackedScreen() {
         const golf = Math.random() < .5, [thrower, ducker, helper] = shuffle(M), r = document.querySelector(".tv .card").getBoundingClientRect(), y = home(1).y;
-        const ix = r.left + r.width * .42, iy = r.top + Math.min(r.height * .45, innerHeight * .3), reach = r.right - ix - 12, big = Math.min(1.7, innerHeight * .3 / (240 * s)), floor = iy + 228 * s * big;
+        const ix = r.left + r.width * .42, iy = r.top + Math.min(r.height * .45, innerHeight * .3), big = Math.min(1.7, innerHeight * .3 / (240 * s)), floor = iy + 228 * s * big;
         const p0 = pt(thrower, 170, 30), q = prop(golf ? "golf" : "snow", p0.x, p0.y, 1.6, 8); face(thrower, "happy", "open"); face(ducker, "open", "smile");
         if (golf) { const club = prop("club", 0, 0, 1, 5); pose(thrower, "belly", "across"); attach(club, thrower, 150, 168); q.x = thrower.x + 82 * s; q.y = y - 20 * s; await tween(club, { r0: 55 }, 500); await tween(club, { r0: -60 }, 90); wait(900).then(() => drop(club)); }
         else { await pose(thrower, "down", "up", 350); pose(thrower, "out", "out", 120); }
         const x0 = q.x, y0 = q.y; tween(ducker, { sy: .6, sx: 1.12 }, 200);
         await run(620, p => { q.x = x0 + (ix - x0) * p; q.y = y0 + (iy - y0) * p - 200 * s * 4 * p * (1 - p) * .6; q.k = 1.6 + p * p * 5; q.r += 14; });
         drop(q); burst(ix, iy, 16, golf ? "star" : "snow", .9);
-        // Cracks stay on the scoreboard, clear of the QR code, and are thin enough to read through.
-        const rays = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283 + rnd(-.18, .18), len = reach * rnd(.45, .98); return [0, .22, .45, .7, 1].map((f, j) => { const b = a + (j ? rnd(-.09, .09) : 0); return [Math.cos(b) * len * f, Math.sin(b) * len * f * .8]; }); });
-        const d = rays.map(v => "M" + v.map(c => c.map(n => n.toFixed(1)).join(" ")).join("L")).join("") + [1, 2].map(j => rays.map((v, i) => { const w = rays[(i + 1) % 11]; return i % 4 === j ? "" : `M${v[j].map(n => n.toFixed(1)).join(" ")}L${w[j].map(n => n.toFixed(1)).join(" ")}`; }).join("")).join("");
-        const el = document.createElement("div"); el.className = "ap"; el.innerHTML = `<svg width="${2 * reach / s}" height="${2 * reach / s}" viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" fill="none"><path d="${d}" stroke="#fff" stroke-width="5"/><path d="${d}" stroke="#4b5b62" stroke-width="2.2"/><circle r="9" fill="#26343a"/></svg>`;
-        const crack = addProp(el, ix, iy, 1, 1), bang = words("CRACK!", ix, iy - 130 * s, "sign", 8), c = card(); tween(ducker, { sy: 1, sx: 1 }, 200);
+        // The scoreboard breaks like a real LED panel. Only the card is covered, so the QR code still scans.
+        const pw = r.width, ph = Math.min(r.height, innerHeight - r.top), panel = brokenPanel(pw, ph, ix - r.left, iy - r.top);
+        const dead = addProp(panel.dead, r.left + pw / 2, r.top + ph / 2, 1, 1), glass = addProp(panel.glass, dead.x, dead.y, 1, 2); dead.o = 0;
+        // The picture cuts out, struggles back for a moment, then dies.
+        wait(120).then(async () => { dead.o = .85; await wait(260); dead.o = .3; await wait(420); await tween(dead, { o: 1 }, 160); });
+        const bang = words("CRACK!", ix, iy - 130 * s, "sign", 8), c = card(); tween(ducker, { sy: 1, sx: 1 }, 200);
         await run(420, p => { c.style.transform = `translate(${Math.sin(p * 50) * 9 * (1 - p)}px,${Math.cos(p * 43) * 6 * (1 - p)}px)`; }); c.style.transform = "";
         M.forEach(m => { face(m, "wide", "oh"); pose(m, "hear"); m.ly = 5; }); await wait(900); drop(bang); await say(thrower, "Uh-oh…", 900);
         // Up to the glass.
@@ -790,10 +826,10 @@
         pose(ducker, "belly", "out"); pose(thrower, "out", "belly"); pose(helper, "hat"); await wait(700); await say(helper, "Hmm…", 900);
         face(helper, "open", "smile"); pose(helper, "up", "down"); const tapes = [[-55, -30, 25], [40, -45, -35], [0, 15, 8]].map(([dx, dy, a]) => [prop("tape", ix + dx * s, iy + dy * s, .1, 2), a]);
         for (const [t, a] of tapes) { t.r = a - 30; await tween(t, { k: 1.5, r: a }, 200); await wait(260); } await say(ducker, "Nope.", 800);
-        // Tape was never going to work, so they polish it out.
+        // Tape was never going to work, so they rub it better, from the middle outwards.
         tapes.forEach(([t]) => toss(t, t.x + rnd(-80, 80) * s, floor + 40 * s, 40 * s, 600, 200).then(() => drop(t))); M.forEach(m => { face(m, "shut", "smile"); }); const cloths = M.map((m, i) => attach(prop("cloth", 0, 0, 1, 7), m, 100, 60));
-        await run(3200, p => { crack.o = 1 - p; spots.forEach(([m], i) => { const a = p * 34 + i * 2, x = Math.cos(a) * 34, yy = Math.sin(a) * 26; m.L = [30, 100, 80 + x, 40 + yy, 15, 15, 0]; m.R = [170, 100, 120 + x, 40 + yy, 15, 15, 0]; cloths[m.i].ax = 100 + x; cloths[m.i].ay = 32 + yy; m.r = Math.sin(a) * 3; }); });
-        drop(crack); cloths.forEach(drop); M.forEach(m => { m.r = 0; m.lx = 0; face(m, "happy", "open"); pose(m, "up"); }); burst(ix, iy, 12, "star", .8); await say(helper, "Good as new!", 1200);
+        await run(3200, p => { panel.wipe(p); spots.forEach(([m], i) => { const a = p * 34 + i * 2, x = Math.cos(a) * 34, yy = Math.sin(a) * 26; m.L = [30, 100, 80 + x, 40 + yy, 15, 15, 0]; m.R = [170, 100, 120 + x, 40 + yy, 15, 15, 0]; cloths[m.i].ax = 100 + x; cloths[m.i].ay = 32 + yy; m.r = Math.sin(a) * 3; }); });
+        drop(dead); drop(glass); cloths.forEach(drop); M.forEach(m => { m.r = 0; m.lx = 0; face(m, "happy", "open"); pose(m, "up"); }); burst(ix, iy, 12, "star", .8); await say(helper, "Good as new!", 1200);
         await all(M.map((m, i) => { const h = home(m.i); return wait(i * 120).then(() => hop(m, h.x, h.y, 40 * s, 600, { k: 1 })); }));
       },
 
