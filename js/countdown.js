@@ -3,7 +3,7 @@
 (function () {
   const esc = window.esc;
   const $ = (sel, el = document) => el.querySelector(sel);
-  const ROUND_SECONDS = 30;
+  const ROUND_SECONDS = 45;
 
   // A gentle countdown: when it runs out we say so, but nobody gets cut off mid-thought.
   function clock(el, st, ctx, onTick) {
@@ -65,7 +65,7 @@
   const letters = {
     icon: `<svg viewBox="0 0 40 40">${["W", "O", "R", "D"].map((c, i) => `<rect x="${2 + i * 9.2}" y="12" width="8.2" height="16" rx="1.5" fill="#1d4e89"/><text x="${6.1 + i * 9.2}" y="24.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">${c}</text>`).join("")}</svg>`,
     color: "#e3ecf8",
-    how: "Pick nine letters, tapping Vowel or Consonant each time. Then you have 30 seconds to make the longest word you can from them. Each letter can be used once.",
+    how: "Pick nine letters, tapping Vowel or Consonant each time. Then you have 45 seconds to make the longest word you can from them. Each letter can be used once.",
     render(el, g, ctx) {
       const st = ctx.state || { letters: [], start: null, word: [], tries: [] };
       let over = !!ctx.result, stopClock = null;
@@ -172,7 +172,7 @@
   const numbers = {
     icon: `<svg viewBox="0 0 40 40"><rect x="3" y="5" width="34" height="13" rx="3" fill="#1d4e89"/><text x="20" y="15.5" font-size="10" font-weight="700" fill="#ffd34d" text-anchor="middle" font-family="sans-serif">742</text>${[0, 1, 2].map(i => `<rect x="${3 + i * 12}" y="22" width="10" height="13" rx="2" fill="#86c5e3"/>`).join("")}<text x="8" y="31.5" font-size="7" font-weight="700" fill="#123" text-anchor="middle" font-family="sans-serif">75</text><text x="20" y="31.5" font-size="7" font-weight="700" fill="#123" text-anchor="middle" font-family="sans-serif">8</text><text x="32" y="31.5" font-size="7" font-weight="700" fill="#123" text-anchor="middle" font-family="sans-serif">3</text></svg>`,
     color: "#e3ecf8",
-    how: "Choose how many big numbers you want. Then reach the target using + − × ÷ on the six numbers, each used once at most. Tap a number, a sign, then another number. You have 30 seconds, but close counts too!",
+    how: "Choose how many big numbers you want. Then reach the target using + − × ÷ on the six numbers, each used once at most. Tap a number, a sign, then another number. You have 45 seconds, but close counts too!",
     render(el, g, ctx) {
       const st = ctx.state || { nums: null, target: null, start: null, steps: [], tiles: null };
       let over = !!ctx.result, sel = null, op = null, stopClock = null;
