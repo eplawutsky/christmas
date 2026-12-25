@@ -124,7 +124,7 @@
 
   /* ============ NUMBERS ============ */
   const LARGE = [25, 50, 75, 100];
-  const SMALL = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10];
+  const SMALL = [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const OPS = { "+": (a, b) => a + b, "−": (a, b) => a - b, "×": (a, b) => a * b, "÷": (a, b) => a / b };
   function okOp(op, a, b) { return op === "−" ? a - b > 0 : op === "÷" ? b !== 0 && a % b === 0 : true; }
@@ -192,9 +192,9 @@
       }
       function render() {
         if (!st.nums) {
-          el.innerHTML = `<p class="cd-note" style="font-size:17px">How many big numbers (25, 50, 75, 100)? The rest are small, 1 to 10.</p>
+          el.innerHTML = `<p class="cd-note" style="font-size:17px">How many big numbers (25, 50, 75, 100)? The rest are small, 2 to 10.</p>
             <div class="cd-large">${[0, 1, 2, 3, 4].map(n => `<button class="btn ${n === 2 ? "" : "alt"}" data-l="${n}">${n}</button>`).join("")}</div>
-            <p class="cd-note">Most people pick 1 or 2.</p>`;
+            <p class="cd-note">Most people pick 2 (two big, four small).</p>`;
           return;
         }
         if (!st.start) { st.start = Date.now(); ctx.save(st); }
