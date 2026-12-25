@@ -3,9 +3,10 @@
   const H = window.HUB, GAMES = window.GAMES, esc = window.esc;
   const app = document.getElementById("app");
   if (H.title) document.title = H.title;
-  const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats", putt: "Christmas Mini Putt", trivia: "Carol Trivia" };
+  const TYPE_NAMES = { wordguess: "Word Guess", mini: "Mini Crossword", groups: "Four Groups", search: "Theme Search", cats: "Hidden Cats", putt: "Christmas Mini Putt", trivia: "Carol Trivia", letters: "Letters Round", numbers: "Numbers Round" };
   const TYPE_MORE = { wordguess: "More Word Guesses", mini: "More Mini Crosswords", groups: "More Four Groups", search: "More Theme Searches", putt: "More Mini Putt", trivia: "More Trivia" };
-  const TYPE_BLURB = { wordguess: "More hidden words to guess.", mini: "More quick crosswords.", groups: "More sets of four to sort.", search: "More hidden theme words.", cats: "Endless logic puzzles. A fresh board every time.", putt: "18 easy holes of festive mini golf. Watch out for cats." };
+  const TYPE_BLURB = { wordguess: "More hidden words to guess.", mini: "More quick crosswords.", groups: "More sets of four to sort.", search: "More hidden theme words.", cats: "Endless logic puzzles. A fresh board every time.", putt: "18 easy holes of festive mini golf. Watch out for cats.", letters: "Nine letters, 30 seconds: find the longest word.", numbers: "Six numbers, one target, 30 seconds." };
+  const ENDLESS = ["cats", "letters", "numbers"];
   const SCORED = (H.scored || H.games || []).map(g => ({ ...g, scored: true, name: g.name || TYPE_NAMES[g.type] }));
   // Bonus puzzles sit on "shelves": one home-screen button each.
   // Same "group" text = same shelf; a "name" alone = its own button; otherwise grouped by type.
@@ -15,8 +16,8 @@
     const key = g.type === "cats" ? "cats" : g.group ? "set-" + slug(g.group) : g.name ? "own-" + i : g.type;
     const n = count[key] = (count[key] || 0) + 1;
     const id = g.id || (key === g.type || key === "cats" ? `fun-${g.type}-${n}` : `fun-${key}-${n}`);
-    const name = g.name || (g.type === "cats" || g.type === "putt" ? TYPE_NAMES[g.type] : g.group ? `${g.group} #${n}` : `${TYPE_NAMES[g.type]} #${n}`);
-    return { ...g, scored: false, num: n, key, id, name, endless: g.type === "cats" };
+    const name = g.name || (ENDLESS.includes(g.type) || g.type === "putt" ? TYPE_NAMES[g.type] : g.group ? `${g.group} #${n}` : `${TYPE_NAMES[g.type]} #${n}`);
+    return { ...g, scored: false, num: n, key, id, name, endless: ENDLESS.includes(g.type) };
   });
   const ALL = [...SCORED, ...BONUS];
   const SHELVES = [...new Set(BONUS.map(g => g.key))];
@@ -210,7 +211,7 @@
     ls.set(key, rec);
     app.innerHTML = `<div class="top"><button class="back" id="bk">‹ Puzzles</button><h2>${esc(g.name)}</h2>${monkeyFor(base.id)}${G.timed ? `<span class="timer" id="tm"></span>` : ""}</div>
       ${g.scored ? `<p class="tag">Scored · one try</p>` : `<p class="tag fun">Just for fun · not scored</p>`}
-      ${g.endless ? `<div class="modes" id="sz">${[6, 7, 8].map(n => `<button data-n="${n}" class="${n === g.size ? "on" : ""}">${n}×${n}</button>`).join("")}</div>` : ""}
+      ${g.type === "cats" ? `<div class="modes" id="sz">${[6, 7, 8].map(n => `<button data-n="${n}" class="${n === g.size ? "on" : ""}">${n}×${n}</button>`).join("")}</div>` : ""}
       <p class="how">${esc(G.how)}</p><div id="gm"></div><div id="res"></div>`;
     document.getElementById("bk").addEventListener("click", () => { location.hash = back; });
     const fresh = size => { reset(); ls.set(key, { acc: 0, state: null, result: null, size: size || rec.size, best: rec.best }); route(); };
@@ -259,7 +260,7 @@
       <p>${esc(r.detail || "")}${r.best ? `<br>${esc(r.best)}` : ""}${r.reveal ? `<br>${esc(r.reveal)}` : ""}</p>${share}
       <p class="note">Just for fun, so this one isn't scored.</p>
       <div class="row" style="justify-content:center">
-        ${g.endless || g.type === "putt" ? `<button class="btn" id="again">${g.type === "putt" ? "Play another round" : "New board"}</button>` : `${next ? `<button class="btn" id="nextp">Next puzzle</button>` : ""}<button class="btn alt" id="again">Play again</button>`}
+        ${g.endless || g.type === "putt" ? `<button class="btn" id="again">${g.type === "putt" ? "Play another round" : g.type === "cats" ? "New board" : "New round"}</button>` : `${next ? `<button class="btn" id="nextp">Next puzzle</button>` : ""}<button class="btn alt" id="again">Play again</button>`}
         <button class="btn alt" id="nx">Back</button></div></div>`;
     document.getElementById("nx").addEventListener("click", () => location.hash = g.scored || g.endless || sib.length < 2 ? "" : "more-" + g.key);
     const ag = document.getElementById("again"); if (ag) ag.addEventListener("click", () => fresh());

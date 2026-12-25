@@ -380,3 +380,31 @@ svg.cat.ear .earL { animation: ear .25s 3; }
 .tv-r { padding: 10px 12px; border-radius: 10px; background: #eef7f1; color: var(--ink); font-size: 15px; }
 .tv-r.no { background: #fbecec; }
 .tv-r b { display: block; margin-bottom: 3px; }
+
+/* letters & numbers rounds */
+.cd-tiles { display: grid; grid-template-columns: repeat(9, minmax(0,1fr)); gap: 4px; margin: 12px 0; }
+.cd-tiles b, .cd-tiles button { aspect-ratio: .8; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: #1d4e89; color: #fff; font-weight: 800; font-size: clamp(18px, 6vw, 28px); padding: 0; }
+.cd-tiles b.empty { background: rgba(255,255,255,.12); }
+.cd-tiles button:disabled { opacity: .3; }
+.cd-tiles.nums { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cd-tiles.nums button { aspect-ratio: 2.2; font-size: 24px; background: #86c5e3; color: #0f2c3f; border-radius: 12px; }
+.cd-tiles.nums button.made { background: #ffd34d; }
+.cd-tiles.nums button.sel { outline: 4px solid #fff; }
+.cd-word { min-height: 54px; display: flex; gap: 4px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.cd-word b { width: 34px; height: 44px; display: flex; align-items: center; justify-content: center; background: #fff; color: #1d4e89; border-radius: 6px; font-size: 24px; font-weight: 800; }
+.cd-word em { color: #cfe3d8; }
+.cd-word.shake { animation: shake .4s; }
+.cd-clock { position: relative; height: 26px; background: rgba(255,255,255,.15); border-radius: 13px; overflow: hidden; margin: 8px 0; }
+.cd-clock i { position: absolute; inset: 0 auto 0 0; background: #ffd34d; transition: width .25s linear; }
+.cd-clock span { position: relative; display: block; text-align: center; line-height: 26px; font-weight: 700; color: #0f2c3f; }
+.cd-clock.out span { color: #fff; }
+.cd-target { margin: 6px auto; width: 60%; text-align: center; background: #1d4e89; color: #ffd34d; font-size: 48px; font-weight: 800; border-radius: 12px; letter-spacing: 2px; font-family: ui-monospace, monospace; }
+.cd-ops { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+.cd-ops button { width: 58px; height: 50px; border: 0; border-radius: 12px; font-size: 26px; font-weight: 800; background: #fff; color: #0f2c3f; }
+.cd-ops button.sel { background: #ffd34d; }
+.cd-ops button:disabled { opacity: .4; }
+.cd-steps { font-family: ui-monospace, monospace; font-size: 17px; text-align: center; }
+.cd-large { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
+.cd-large .btn { min-width: 52px; padding: 12px 0; }
+.cd-note { text-align: center; color: #cfe3d8; font-size: 15px; }
+.cd-best { text-align: center; font-size: 15px; }

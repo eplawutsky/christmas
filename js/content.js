@@ -38,7 +38,7 @@
 window.HUB = {
   // Shown at the top of the home screen.
   title: "Plawutsky Christmas Puzzles",
-  subtitle: "Four scored puzzles. One champion. Plenty more for fun.",
+  subtitle: "Five scored puzzles. One champion. Plenty more for fun.",
 
   // Paste the Google Sheet web app address here (see SETUP.md).
   // Leave it empty ("") to play without the shared leaderboard.
@@ -179,6 +179,10 @@ window.HUB = {
 
     // CHRISTMAS MINI PUTT: 18 built-in holes (nothing to fill in).
     { type: "putt" },
+
+    // LETTERS and NUMBERS ROUNDS: endless, a fresh round every time (nothing to fill in).
+    { type: "letters" },
+    { type: "numbers" },
 
     // Extra word guesses
     { type: "wordguess", answer: "HOLLY" },
