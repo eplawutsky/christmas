@@ -171,7 +171,8 @@
     const source = data ? "shared" : "device";
     if (!data) { data = localBoard(); if (!H.scoresUrl) note = "Shared scores aren't switched on yet, so this shows this device only."; }
     if (!el.isConnected) return;
-    const players = (data.players || []).slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+    // The Punta Cana games share this Sheet under names starting "pc~". They never belong on this board.
+    const players = (data.players || []).filter(p => !/^pc~/i.test(p.name)).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
     const done = () => { if (onData) onData(source, players, SCORED); };
     if (!players.length) { done(); el.innerHTML = `<p class="note">No scores yet. Be the first!</p>`; return; }
     el.style.setProperty("--rows", players.length); // the TV page sizes the text so everyone fits on one screen
