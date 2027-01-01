@@ -1,0 +1,1 @@
+{ "name": "Punta Cana Games", "short_name": "Punta Cana", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#005a66", "theme_color": "#005a66", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }
