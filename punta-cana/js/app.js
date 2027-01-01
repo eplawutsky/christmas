@@ -10,6 +10,7 @@
   const BANDS = ["", "20s", "30s", "40s", "50+"], ERA = ["the 80s or earlier", "the 90s and 2000s", "the 2010s to now"];
   const GAMES = {
     triple: { n: "Triple Take", b: "Three clues, three eras, one answer.", i: "🧩", team: 1 },
+    music: { n: "Mixtape", b: "Music trivia from the 70s to now. One answer per team.", i: "🎵", team: 1 },
     swap: { n: "Era Swap", b: "60 seconds to describe things from someone else's era.", i: "⏱️", team: 1 },
     likely: { n: "Most Likely To", b: "Vote in secret, then see what everyone thinks.", i: "🗳️" },
     trivia: { n: "Dominican Trivia", b: "Ten quick rounds of five.", i: "🇩🇴" },
@@ -129,7 +130,7 @@
     const tile = k => `<button class="game" data-h="${k}"><i>${GAMES[k].i}</i><span><b>${GAMES[k].n}</b>${GAMES[k].b}</span>${tags[k] ? `<em>${tags[k]}</em>` : ""}</button>`;
     app.innerHTML = `<div class="hero">${SCENE}<h1>${esc(C.title)}</h1><p>${d < 0 ? "Starts soon" : d >= C.days ? "What a trip" : `Day ${d + 1} of ${C.days}`}</p></div><div class="wrap">
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="link" data-h="who">Switch player</button></div>
-      <h2 class="sect">Team games</h2><button class="game teams" data-h="teams"><i>👥</i><span><b>Teams</b>${S.teams && myTeam(S.teams) >= 0 ? `You're on ${tname(myTeam(S.teams))} with ${S.teams.teams[myTeam(S.teams)].filter(x => x !== my()).map(nm).join(" and ") || "nobody yet"}.` : S.teams ? "Teams are set. Pick yours." : "Start here: mix everyone into teams of 3."}</span></button>${tile("triple")}${tile("swap")}
+      <h2 class="sect">Team games</h2><button class="game teams" data-h="teams"><i>👥</i><span><b>Teams</b>${S.teams && myTeam(S.teams) >= 0 ? `You're on ${tname(myTeam(S.teams))} with ${S.teams.teams[myTeam(S.teams)].filter(x => x !== my()).map(nm).join(" and ") || "nobody yet"}.` : S.teams ? "Teams are set. Pick yours." : "Start here: mix everyone into teams of 3."}</span></button>${tile("triple")}${tile("music")}${tile("swap")}
       <h2 class="sect">Everyone plays</h2>${["likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
       <h2 class="sect">Leaderboard</h2><button class="game" data-h="board"><i>🏆</i><span><b>${best && best.total > 0 ? `${esc(best.name)} leads with ${best.total}` : "No points yet"}</b>You have ${mine() ? mine().total : 0} points.</span></button>
       <p class="foot"><button class="link" id="share">Share the link</button> · <button class="link" data-h="setup">Players and reset</button></p><p id="net"></p></div>`;
@@ -150,7 +151,7 @@
       ${out.length ? `<div class="card"><h2>Not on a team yet</h2>${out.map(p => `<div class="row"><b>${esc(p.name)}</b><select data-put="${esc(p.name)}" aria-label="Team for ${esc(p.name)}"><option value="">Put on…</option>${T.teams.map((t, i) => `<option value="${i}">${tname(i)} (${t.length})</option>`).join("")}</select></div>`).join("")}</div>` : ""}
       <p class="note">${S.players.length} ${S.players.length === 1 ? "person has" : "people have"} joined: ${S.players.map(p => esc(p.name)).join(", ") || "nobody yet"}.</p>
       <button class="btn ${T ? "alt" : ""} big" id="mix">${T ? "Mix new teams" : "Make the teams"}</button>
-      ${T ? `<div class="two"><button class="btn" data-h="triple">Triple Take</button><button class="btn" data-h="swap">Era Swap</button></div>` : ""}<button class="link" data-h="setup">Add someone who has no phone</button>`);
+      ${T ? `<div class="two"><button class="btn" data-h="triple">Triple Take</button><button class="btn" data-h="music">Mixtape</button><button class="btn" data-h="swap">Era Swap</button></div>` : ""}<button class="link" data-h="setup">Add someone who has no phone</button>`);
     on("#mix", b => { if (S.players.length < 2) return toast("You need at least 2 players"); if (T && !sure(b, "Tap again to replace these teams")) return; mixTeams(); route(); });
     on("[data-join]", b => { post(PC.row("K", T.id + "-" + (+b.dataset.join).toString(36))); route(); });
     on("[data-put]", s => { if (s.value) { post(PC.row("K", T.id + "-" + (+s.value).toString(36)), s.dataset.put); route(); } }, "change");
@@ -184,6 +185,32 @@
     on("#g", (f, e) => { e.preventDefault(); const w = PC.norm($("#ans").value); if (!w) return; if (P.wrong.includes(w.slice(0, 20))) return toast("You tried that one"); const ok = z[0].some(a => PC.norm(a) === w); $("#ans").value = ""; say(ok ? 1 : 0, w); if (!ok) toast("Not it"); route(); }, "submit");
     on("#skip", b => { if (!sure(b, "Tap again to give up and see the answer")) return; for (let i = P.wrong.length; i < PC.MISS; i++) say(0, "gaveup" + (i + 1)); route(); });
     on("#nx", () => { seenCard[id] = c + 1; route(); });
+  }
+
+  /* ---------- Mixtape ---------- */
+  const seenQ = {};
+  function music(i) {
+    const T = S.teams, ti = myTeam(T), R = Q.music[i], mineIn = L => L.find(g => g.set.teams[g.team].includes(my()));
+    const scores = L => `<div class="card"><h2>Every team so far</h2>${[...L].sort((a, b) => b.score - a.score).map(g => `<div class="row"><span><b>${tname(g.team)}</b> <small>${g.set.teams[g.team].map(nm).join(", ")}</small></span><b>${g.score}</b></div>`).join("")}</div>`;
+    if (!R) {
+      if (ti < 0) return needTeams("Mixtape");
+      return shell("Mixtape", `<div class="card"><p>Six questions a round, from the 70s to now, plus a few that link old songs to new ones. Everyone on ${tname(ti)} sees the same question on their own phone.</p><p><b>Talk it over first.</b> The first answer locked in counts for the whole team. 2 points each.</p></div>${Q.music.map((r, j) => { const g = mineIn(S.music[j]), n = g ? Object.keys(g.a).length : 0; return `<button class="game" data-h="music/${j}"><i>${j + 1}</i><span><b>${esc(r.name)}</b>${n === r.q.length ? `You got ${g.score} of ${r.q.length * 2}` : n ? `${n} of ${r.q.length} answered` : "Not played yet"}</span>${n < r.q.length ? "<em>Play</em>" : ""}</button>`; }).join("")}`);
+    }
+    const L = S.music[i], g = mineIn(L);
+    if (!g && ti < 0) return needTeams("Mixtape");
+    const set = g ? g.set : T, team = g ? g.team : ti, a = g ? g.a : {}, mates = set.teams[team], id = [S.season, i, set.id, team].join("."), nDone = Object.keys(a).length;
+    const spoiled = g ? [] : mates.filter(x => L.some(o => o.set.teams[o.team].includes(x)));
+    if (spoiled.length) return shell(esc(R.name), `<div class="card"><h2>${spoiled.map(nm).join(" and ")} already played this one</h2><p>Pick a round that's new to your whole team.</p><button class="btn big" data-h="music">See the rounds</button></div>`, "music");
+    let c = R.q.findIndex((q, j) => !a[j] || j >= (seenQ[id] ?? nDone)); if (c < 0) c = R.q.length; if (seenQ[id] == null) seenQ[id] = c;
+    if (c >= R.q.length) return shell(esc(R.name), `<div class="card win"><h2>${tname(team)}</h2><p class="huge">${g.score} of ${R.q.length * 2}</p></div>${scores(L)}${Q.music[+i + 1] ? `<button class="btn big" data-h="music/${+i + 1}">Next round</button>` : ""}`, "music");
+    const q = R.q[c], A = a[c]; let pick = null;
+    shell(esc(R.name), `<div class="dots">${R.q.map((_, j) => `<i class="${j === c ? "now" : a[j] ? (a[j].ok ? "ok" : "no") : ""}"></i>`).join("")}</div><div class="clue e${q.e}"><small>${q.e === 3 ? "Across the eras" : "From " + (q.e ? ERA[q.e] : "the 70s and 80s")}</small>${esc(q.q)}</div>
+      <div class="opts">${q.o.map((o, y) => `<button class="btn alt ${A ? (y === q.a ? "right" : y === A.a ? "bad" : "") : ""}" data-o="${y}" ${A ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+      ${A ? `<div class="card"><p><b>${A.ok ? "Yes! 2 points." : "Not quite."}</b> ${esc(q.f)}</p><p class="note">${A.by === my() ? "You" : nm(A.by)} locked in the answer.</p></div><button class="btn big" id="nx">${c < R.q.length - 1 ? "Next question" : "See the scores"}</button>` : `<button class="btn big" id="lock" disabled>Pick an answer together</button>`}`, "music");
+    on("[data-o]", b => { pick = b.dataset.o; busy = true; clearTimeout(music.t); music.t = setTimeout(() => { busy = false; }, 8000); $$("[data-o]").forEach(x => x.classList.toggle("sel", x === b)); const k = $("#lock"); k.disabled = false; k.textContent = "Lock it in for the team"; });
+    on("#lock", () => { clearTimeout(music.t); seenQ[id] = c; if (!(mineIn(S.music[i]) || { a: {} }).a[c]) post(PC.row("H", [i, c, set.id, team.toString(36), pick].join("-"))); route(); });
+    on("#nx", () => { seenQ[id] = c + 1; scrollTo(0, 0); route(); });
+    clean.push(() => clearTimeout(music.t));
   }
 
   /* ---------- Era Swap ---------- */
@@ -306,7 +333,7 @@
     on("#rb", () => { if ($("#rs").value.trim().toUpperCase() !== "RESET") return toast("Type RESET first"); $("#rs").value = ""; post(PC.row("Z", "reset")); toast("Fresh start"); go(""); });
   }
 
-  const PAGES = { triple, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
+  const PAGES = { triple, music, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
   function route(quiet) {
     clean.forEach(f => f()); clean = []; busy = false;
     const [p, a] = page();

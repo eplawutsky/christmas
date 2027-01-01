@@ -60,7 +60,7 @@
       if (e.type === "X" && P[e.b]) P[e.b].gone = true;
     });
     S.players = Object.values(P).filter(p => !p.gone).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
-    S.players.forEach((p, i) => { p.rank = i; p.pts = { triple: 0, swap: 0, likely: 0, trivia: 0, lies: 0, bets: 0, missions: 0 }; S.byId[p.id] = p; });
+    S.players.forEach((p, i) => { p.rank = i; p.pts = { triple: 0, music: 0, swap: 0, likely: 0, trivia: 0, lies: 0, bets: 0, missions: 0 }; S.byId[p.id] = p; });
     // Teams, rounds and answers stay even if whoever tapped the button is removed later; personal plays don't.
     const SELF = "KEVQFGMR", live = ev.filter(e => e.t >= resetAt && (S.byId[e.id] || !SELF.includes(e.type))), of = t => live.filter(e => e.type === t);
     const give = (id, g, n) => { if (S.byId[id]) S.byId[id].pts[g] += n; };
@@ -85,6 +85,13 @@
       else { const w = x.join("-"); if (!c.wrong.includes(w)) c.wrong.push(w); if (c.wrong.length >= MISS) c.done = true; } });
     S.rounds = Object.values(rounds).sort((a, b) => a.r - b.r);
     S.rounds.forEach(q => { q.totals = q.play.map(ps => ps.reduce((s, c) => s + c.pts, 0)); q.set.teams.forEach((m, i) => m.forEach(id => give(id, "triple", q.totals[i]))); });
+
+    // ---- Mixtape: one answer per team, first tap counts. A player scores each round once, with the first team they played it with.
+    S.music = content.music.map(() => []);
+    of("H").forEach(e => { const [r, q, d, tm, a] = e.b.split("-"), L = S.music[r], s = sets[d], k = parseInt(tm, 36); if (!L || !content.music[r].q[q] || !s || !s.teams[k]) return;
+      let g = L.find(x => x.set === s && x.team === k); if (!g) L.push(g = { set: s, team: k, a: {}, score: 0 }); if (g.a[q]) return;
+      const ok = +a === content.music[r].q[q].a; g.a[q] = { a: +a, by: e.id, ok }; if (ok) g.score += 2; });
+    S.music.forEach(L => { const got = new Set(); L.forEach(g => g.set.teams[g.team].forEach(id => { if (!got.has(id)) { got.add(id); give(id, "music", g.score); } })); });
 
     // ---- Era Swap: one scored turn per player per set of teams
     S.turns = {};
