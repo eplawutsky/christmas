@@ -42,6 +42,18 @@
     return teams;
   }
 
+  // Quick Draw timing, in seconds. Every phone follows this by itself from one shared start time.
+  const QD = Object.assign({ lead: 25, read: 4, ask: 15, show: 5, board: 7 }, root.PC_QD), QLEN = QD.read + QD.ask + QD.show + QD.board;
+  const qdEnd = s => s.stop != null ? s.stop : s.start + s.n * QLEN;
+  // now and start are seconds since EPOCH on the shared clock.
+  function qdPhase(s, now) {
+    if (now >= qdEnd(s)) return { k: "end", i: s.n - 1, left: 0 };
+    if (now < s.start) return { k: "lobby", i: 0, left: s.start - now };
+    const i = Math.floor((now - s.start) / QLEN); let at = (now - s.start) - i * QLEN;
+    for (const k of ["read", "ask", "show", "board"]) { if (at < QD[k]) return { k, i, at, left: QD[k] - at }; at -= QD[k]; }
+  }
+  const qdPoints = ds => Math.round(1000 * (1 - ds / 10 / QD.ask / 2));
+
   // rows: [{ name, game }], in any order. content: the unscrambled questions.
   function build(rows, content) {
     const seen = new Set(), ev = [];
@@ -60,9 +72,9 @@
       if (e.type === "X" && P[e.b]) P[e.b].gone = true;
     });
     S.players = Object.values(P).filter(p => !p.gone).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
-    S.players.forEach((p, i) => { p.rank = i; p.pts = { triple: 0, music: 0, swap: 0, likely: 0, trivia: 0, lies: 0, bets: 0, missions: 0 }; S.byId[p.id] = p; });
+    S.players.forEach((p, i) => { p.rank = i; p.pts = { triple: 0, music: 0, swap: 0, quick: 0, likely: 0, trivia: 0, lies: 0, bets: 0, missions: 0 }; S.byId[p.id] = p; });
     // Teams, rounds and answers stay even if whoever tapped the button is removed later; personal plays don't.
-    const SELF = "KEVQFGMR", live = ev.filter(e => e.t >= resetAt && (S.byId[e.id] || !SELF.includes(e.type))), of = t => live.filter(e => e.type === t);
+    const SELF = "KEVQFGMRY", live = ev.filter(e => e.t >= resetAt && (S.byId[e.id] || !SELF.includes(e.type))), of = t => live.filter(e => e.type === t);
     const give = (id, g, n) => { if (S.byId[id]) S.byId[id].pts[g] += n; };
 
     const docs = {};
@@ -97,6 +109,21 @@
     S.hunt = null;
     of("U").forEach(e => { if (!S.hunt && sets[e.b]) S.hunt = { set: sets[e.b], done: sets[e.b].teams.map(() => ({})) }; });
     if (S.hunt) of("W").forEach(e => { const [d, tm, n, v] = e.b.split("-"), D = S.hunt.done[parseInt(tm, 36)]; if (d !== S.hunt.set.id || !D || !content.hunt[n]) return; D[n] = v === "1" ? D[n] || e.id : null; });
+
+    // ---- Quick Draw: the live quiz. A start that overlaps a quiz already running is ignored, so two hosts can't clash.
+    const stops = {}; of("B").forEach(e => { const [id, t] = e.b.split("-"); if (stops[id] == null) stops[id] = parseInt(t, 36); });
+    S.quick = []; const ran = new Set();
+    const at = e => parseInt(e.b.split("-")[1], 36);
+    of("L").sort((a, b) => at(a) - at(b) || a.t - b.t).forEach(e => { const [q, id] = e.b.split("-"), start = parseInt(id, 36), prev = S.quick[S.quick.length - 1]; if (!content.quick[q] || !(start >= 0) || (prev && start < qdEnd(prev))) return;
+      const s = { id, quiz: +q, start, by: e.id, n: content.quick[q].q.length, ans: {} }; if (stops[id] != null) s.stop = Math.min(stops[id], qdEnd(s)); S.quick.push(s); });
+    of("Y").forEach(e => { const [id, i, c, ds] = e.b.split("-"), s = S.quick.find(x => x.id === id), t = parseInt(ds, 36), q = s && content.quick[s.quiz].q[i]; if (!q || !(t >= 0) || t > QD.ask * 10) return;
+      const A = s.ans[e.id] || (s.ans[e.id] = {}); if (!A[i]) A[i] = { c: +c, ok: +c === q.a, pts: +c === q.a ? qdPoints(t) : 0 }; });
+    S.quick.forEach(s => {
+      // Standings up to and including question i.
+      s.board = i => Object.entries(s.ans).map(([id, A]) => { const L = Object.entries(A).filter(([k]) => +k <= i); return { id, pts: L.reduce((a, [, x]) => a + x.pts, 0), ok: L.filter(([, x]) => x.ok).length }; }).sort((a, b) => b.pts - a.pts || (a.id < b.id ? -1 : 1));
+      const B = s.board(s.n); s.scored = !ran.has(s.quiz) && B.length > 1; if (!s.scored) return; ran.add(s.quiz);
+      B.forEach((x, k) => give(x.id, "quick", x.ok + (x.pts ? [5, 3, 1][k] || 0 : 0)));
+    });
 
     // ---- Era Swap: one scored turn per player per set of teams
     S.turns = {};
@@ -142,5 +169,5 @@
   }
   const missionFor = (S, p, day, total) => (p.rank + day * 11) % total;
   function unscramble(blob) { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(blob), (c, i) => c.charCodeAt(0) ^ ((i * 31 + 77) & 255)))); }
-  root.PC = { PRE, MISS, PTS, hash, pid, rng, shuffle, cleanName, norm, stamp, row, docRows, dayIndex, split3, makeTeams, build, missionFor, unscramble };
+  root.PC = { EPOCH, QD, QLEN, qdEnd, qdPhase, qdPoints, PRE, MISS, PTS, hash, pid, rng, shuffle, cleanName, norm, stamp, row, docRows, dayIndex, split3, makeTeams, build, missionFor, unscramble };
 })(typeof window !== "undefined" ? window : globalThis);
