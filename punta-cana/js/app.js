@@ -13,6 +13,7 @@
     music: { n: "Mixtape", b: "Music trivia from the 70s to now. One answer per team.", i: "🎵", team: 1 },
     swap: { n: "Era Swap", b: "60 seconds to describe things from someone else's era.", i: "⏱️", team: 1 },
     hunt: { n: "Photo Hunt", b: "A scavenger hunt for the whole trip.", i: "📸", team: 1 },
+    quick: { n: "Quick Draw", b: "Live quiz. Everyone at once, and faster is better.", i: "⚡" },
     likely: { n: "Most Likely To", b: "Vote in secret, then see what everyone thinks.", i: "🗳️" },
     trivia: { n: "Dominican Trivia", b: "Ten quick rounds of five.", i: "🇩🇴" },
     lies: { n: "Two Truths and a Lie", b: "Enter yours, then catch everyone else's.", i: "🤥" },
@@ -67,7 +68,7 @@
   }
   // Team pages check every 6 seconds, the rest every 12. Nothing runs while the phone is locked.
   let nextPoll = 0;
-  setInterval(() => { if (!document.hidden && Date.now() >= nextPoll) { nextPoll = Date.now() + (GAMES[page()[0]]?.team || page()[0] === "teams" ? 6000 : 12000); poll(); } }, 1000);
+  setInterval(() => { if (!document.hidden && Date.now() >= nextPoll) { nextPoll = Date.now() + (GAMES[page()[0]]?.team || page()[0] === "teams" ? 6000 : page()[0] === "quick" ? 4000 : 12000); poll(); } }, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) nextPoll = 0; });
   addEventListener("online", () => { nextPoll = 0; });
   function status() {
@@ -81,9 +82,10 @@
   const day = () => PC.dayIndex(C), today = () => Math.max(0, Math.min(C.days - 1, day()));
   const page = () => location.hash.slice(1).split("/");
   const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
-  let busy = false, clean = [];            // busy: the page is mid-question, so updates wait
+  let busy = false, onData = null, clean = [];            // busy: the page is mid-question, so updates wait
   const on = (sel, f, ev = "click") => $$(sel).forEach(el => el.addEventListener(ev, e => f(el, e)));
   function refresh() {
+    banner(); if (onData) return onData();
     if (busy || (document.activeElement && document.activeElement.tagName === "SELECT")) return;
     const opened = $$("details").map(d => d.open && d.textContent.slice(0, 80)).filter(Boolean), keep = {}, a = document.activeElement && document.activeElement.id; $$("input[id],textarea[id],select[id]").forEach(i => keep[i.id] = i.value);
     const y = scrollY; route(true);
@@ -132,7 +134,7 @@
     app.innerHTML = `<div class="hero">${SCENE}<h1>${esc(C.title)}</h1><p>${d < 0 ? "Starts soon" : d >= C.days ? "What a trip" : `Day ${d + 1} of ${C.days}`}</p></div><div class="wrap">
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="link" data-h="who">Switch player</button></div>
       <h2 class="sect">Team games</h2><button class="game teams" data-h="teams"><i>👥</i><span><b>Teams</b>${S.teams && myTeam(S.teams) >= 0 ? `You're on ${tname(myTeam(S.teams))} with ${S.teams.teams[myTeam(S.teams)].filter(x => x !== my()).map(nm).join(" and ") || "nobody yet"}.` : S.teams ? "Teams are set. Pick yours." : "Start here: mix everyone into teams of 3."}</span></button>${tile("triple")}${tile("music")}${tile("swap")}${tile("hunt")}
-      <h2 class="sect">Everyone plays</h2>${["likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
+      <h2 class="sect">Everyone plays</h2>${["quick", "likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
       <h2 class="sect">Leaderboard</h2><button class="game" data-h="board"><i>🏆</i><span><b>${best && best.total > 0 ? `${esc(best.name)} leads with ${best.total}` : "No points yet"}</b>You have ${mine() ? mine().total : 0} points.</span></button>
       <p class="foot"><button class="link" id="share">Share the link</button> · <button class="link" data-h="setup">Players and reset</button></p><p id="net"></p></div>`;
     on("[data-h]", b => go(b.dataset.h)); status();
@@ -233,6 +235,87 @@
       <p class="note">Tap to check one off for your team. Tap again to undo. Ask before photographing anyone outside the group.</p>
       ${Q.hunt.map((h, k) => `<button class="game check ${D[k] ? "on" : ""}" role="checkbox" aria-checked="${!!D[k]}" data-k="${k}"><i>${D[k] ? "✓" : ""}</i><span><b>${esc(h)}</b>${D[k] ? "Checked off by " + nm(D[k]) : ""}</span></button>`).join("")}`);
     on("[data-k]", b => { const k = b.dataset.k, y = scrollY; post(PC.row("W", [H.set.id, ti.toString(36), k, D[k] ? 0 : 1].join("-"))); route(); scrollTo(0, y); });
+  }
+
+  /* ---------- Quick Draw ---------- */
+  // Phone clocks can be off, so compare with the web server's. Its clock only shows whole seconds; several tries narrow it down.
+  let skew = 0, synced = 0;
+  async function syncClock() {
+    if (Date.now() - synced < 10 * 60e3) return; synced = Date.now();
+    let lo = -Infinity, hi = Infinity;
+    for (let i = 0; i < 6; i++) {
+      try {
+        const a = Date.now(), r = await fetch("icon.png?" + a, { method: "HEAD", cache: "no-store" }), b = Date.now(), d = Date.parse(r.headers.get("date"));
+        if (d && !+r.headers.get("age") && b - a < 3000) { const l = Math.max(lo, d - b), h = Math.min(hi, d + 1000 - a); if (l <= h) { lo = l; hi = h; } }
+      } catch {}
+      await new Promise(r => setTimeout(r, 170));
+    }
+    if (hi < Infinity) { const s = (lo + hi) / 2; skew = Math.abs(s) < 250 ? 0 : s; } else synced = 0;
+  }
+  const qnow = () => (Date.now() + skew - PC.EPOCH) / 1000;
+  const liveQuiz = () => { const s = S.quick[S.quick.length - 1]; return s && qnow() < PC.qdEnd(s) ? s : null; };
+  function banner() {
+    let el = document.getElementById("live"); const s = me() && mine() && page()[0] !== "quick" && liveQuiz();
+    if (!s) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("button"); el.id = "live"; el.addEventListener("click", () => go("quick")); document.body.append(el); }
+    el.textContent = qnow() < s.start ? "⚡ Quick Draw is about to start. Tap to join" : "⚡ Quick Draw is on. Tap to jump in";
+  }
+  const MARK = ["🥥", "🍍", "🦩", "🌴"];
+  let lastQuiz = null;                     // the quiz this phone just played, so its results stay up
+  function quick(arg) {
+    syncClock(); const s0 = liveQuiz();
+    if (s0) return quizLive(s0);
+    if (arg === "done" && lastQuiz) { const s = S.quick.find(x => x.id === lastQuiz); if (s) return quizEnd(s); }
+    onData = () => { if (liveQuiz()) route(); else if (!busy) { onData = null; refresh(); } };
+    const past = q => S.quick.filter(s => s.quiz === q && Object.keys(s.ans).length);
+    shell("Quick Draw", `<div class="card"><h2>Everyone plays at once</h2><p>Get everybody onto this page, then one person starts a quiz. Ten questions, 15 seconds each. The faster you get it right, the more you score.</p></div>
+      ${Q.quick.map((z, k) => { const p = past(k), w = p.length && p[0].board(99)[0]; return `<button class="game" data-q="${k}"><i>${k + 1}</i><span><b>${esc(z.name)}</b>${p.length ? `Won by ${nm(w.id)}. Replays are just for fun` : "10 questions, about 5 minutes"}</span><em>${p.length ? "Replay" : "Start"}</em></button>`; }).join("")}
+      <p class="note">On the main leaderboard you get 1 point per right answer, plus 5, 3 and 1 for the top three.</p>`);
+    on("[data-q]", async b => { if (b.dataset.sure == null) { b.dataset.sure = 1; b.querySelector("em").textContent = "Tap to start"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.querySelector("em").textContent = "Start"; } }, 4000); return; }
+      if (liveQuiz()) return route(); post(PC.row("L", b.dataset.q + "-" + Math.ceil(qnow() + PC.QD.lead).toString(36))); route(); });
+  }
+  const standings = (s, i, top) => { const B = s.board(i), at = B.findIndex(x => x.id === my()), line = (x, k) => `<div class="row ${x.id === my() ? "mine" : ""}"><span><b>${k + 1}. ${nm(x.id)}</b></span><b>${x.pts.toLocaleString("en")}</b></div>`; return B.slice(0, top).map(line).join("") + (at >= top ? line(B[at], at) : "") || "<p>Nobody has scored yet.</p>"; };
+  function quizEnd(s) {
+    const B = s.board(99), m = B.find(x => x.id === my()), i = B.indexOf(m);
+    onData = () => { if (liveQuiz()) route(); else draw(); };
+    const draw = () => { const B2 = s2().board(99); shell("Final results", `<div class="card win"><p class="huge">${B2[0] && B2[0].pts ? `🏆 ${nm(B2[0].id)}` : "No winner"}</p>${B2.length ? `<p>${B2[0].ok} of ${s.n} right</p>` : ""}</div><div class="card">${standings(s2(), 99, 99)}</div>${Object.keys(s2().ans).length ? `<p class="note">The last answers can take a few seconds to arrive.</p>` : ""}<button class="btn big" id="more">Play another</button>`, "quick"); on("#more", () => go("quick")); };
+    const s2 = () => S.quick.find(x => x.id === s.id) || s;
+    draw();
+  }
+  function quizLive(s) {
+    busy = true; lastQuiz = s.id; let seen = "", polled = "", tm = null, wake = null, over = false;
+    const z = Q.quick[s.quiz], cur = () => S.quick.find(x => x.id === s.id), mineA = i => ((cur() || s).ans[my()] || {})[i];
+    try { navigator.wakeLock && navigator.wakeLock.request("screen").then(w => { if (over) w.release(); else wake = w; }).catch(() => {}); } catch {}
+    clean.push(() => { over = true; clearInterval(tm); if (wake) wake.release().catch(() => {}); });
+    // Spread the phones out a little so they don't all ask the Sheet at the same instant.
+    const jitter = (PC.hash(my()) % 10) / 10;
+    const draw = (p, force) => {
+      const a = mineA(p.i), key = p.k + p.i + (p.k === "ask" && a ? "a" : ""); if (key === seen && !force) return; seen = key;
+      const q = z.q[p.i], head = `<div class="qtop"><span>${p.i + 1} of ${s.n}</span><b id="qt"></b></div>`;
+      const opts = mode => `<div class="qopts">${q.o.map((o, y) => `<button class="q${y} ${mode === "show" ? (y === q.a ? "yes" : "dim") : a ? (a.c === y ? "mine" : "dim") : ""}" data-c="${y}" ${mode === "show" || a ? "disabled" : ""}><i>${MARK[y]}</i>${esc(o)}${mode === "show" && y === q.a ? " ✓" : ""}</button>`).join("")}</div>`;
+      let h = "";
+      if (p.k === "lobby") h = `<div class="qmid"><p>${esc(z.name)}</p><h1>Starting in</h1><div class="count" id="qt"></div><p>${s.by === my() ? "Tell everyone to open Quick Draw now." : `${nm(s.by)} started this one. Get ready!`}</p></div>`;
+      if (p.k === "read") h = `${head}<div class="qmid"><h1>${esc(q.q)}</h1><p>Answers coming up…</p></div>`;
+      if (p.k === "ask") h = `${head}<div class="qbar"><i id="qb"></i></div><div class="qq"><h1>${esc(q.q)}</h1></div>${a ? `<p class="qmsg">Locked in. Hold tight!</p>` : ""}${opts("ask")}`;
+      if (p.k === "show") h = `${head}<div class="qq"><h1>${a ? (a.ok ? `Yes! +${a.pts}` : "Not that one") : "Too slow!"}</h1><p>${esc(q.q)}</p></div>${opts("show")}`;
+      if (p.k === "board") h = `${head}<div class="qmid"><h1>${p.i === s.n - 1 ? "Final scores coming up" : "Standings"}</h1><div class="card" id="qs">${standings(cur() || s, p.i, 5)}</div></div>`;
+      app.innerHTML = `<div class="quiz ${p.k}">${h}<button class="qx" id="qx">${s.by === my() ? "End quiz" : "Leave"}</button></div>`;
+      on("[data-c]", b => { const now = PC.qdPhase(s, qnow()); if (now.k !== "ask" || now.i !== p.i || mineA(p.i)) return; post(PC.row("Y", [s.id, p.i, b.dataset.c, Math.floor(now.at * 10).toString(36)].join("-"))); draw(now); });
+      on("#qx", b => { if (!sure(b, s.by === my() ? "Tap again to end it for everyone" : "Tap again to leave")) return; if (s.by === my()) post(PC.row("B", s.id + "-" + Math.floor(qnow()).toString(36))); go(""); });
+    };
+    const step = () => {
+      const c = cur(); if (!c) return route();
+      s.stop = c.stop; const p = PC.qdPhase(s, qnow());
+      if (p.k === "end") { clearInterval(tm); busy = false; nextPoll = Date.now() + 1500; return page()[1] === "done" ? route() : go("quick/done"); }
+      draw(p);
+      const t = document.getElementById("qt"); if (t) t.textContent = p.k === "lobby" || p.k === "ask" ? Math.ceil(p.left) : "";
+      const bar = document.getElementById("qb"); if (bar) bar.style.transform = `scaleX(${p.left / PC.QD.ask})`;
+      // Ask the Sheet once answers have had time to land, twice a question. The lobby checks more often so a stop or clash shows.
+      const at = p.k === "show" && p.at > PC.QD.show - 2 + jitter ? "x" : p.k === "board" && p.at > 2 + jitter ? "y" : p.k === "lobby" ? "l" + Math.floor(p.left / 5) : "";
+      nextPoll = Date.now() + 60e3; if (at && polled !== at + p.i) { polled = at + p.i; poll(); }
+    };
+    onData = () => { const p = PC.qdPhase(s, qnow()); const el = document.getElementById("qs"); if (el && p.k === "board") el.innerHTML = standings(cur() || s, p.i, 5); };
+    tm = setInterval(step, 100); step();
   }
 
   /* ---------- Era Swap ---------- */
@@ -355,15 +438,16 @@
     on("#rb", () => { if ($("#rs").value.trim().toUpperCase() !== "RESET") return toast("Type RESET first"); $("#rs").value = ""; post(PC.row("Z", "reset")); toast("Fresh start"); go(""); });
   }
 
-  const PAGES = { triple, music, hunt, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
+  const PAGES = { triple, music, hunt, quick, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
   function route(quiet) {
-    clean.forEach(f => f()); clean = []; busy = false;
+    clean.forEach(f => f()); clean = []; busy = false; onData = null;
     const [p, a] = page();
     if (!me() || !mine()) { signIn(false); return; }
     (Object.hasOwn(PAGES, p) ? PAGES[p] : home)(a);
+    banner();
     if (!quiet) { const h = app.querySelector("h1"); if (h) { h.tabIndex = -1; } }
   }
   addEventListener("hashchange", () => { scrollTo(0, 0); route(); nextPoll = Math.min(nextPoll, Date.now() + 500); });
-  rebuild(); route(); 
+  rebuild(); route(); syncClock(); setInterval(banner, 1000);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
