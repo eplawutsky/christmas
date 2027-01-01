@@ -93,6 +93,11 @@
       const ok = +a === content.music[r].q[q].a; g.a[q] = { a: +a, by: e.id, ok }; if (ok) g.score += 2; });
     S.music.forEach(L => { const got = new Set(); L.forEach(g => g.set.teams[g.team].forEach(id => { if (!got.has(id)) { got.add(id); give(id, "music", g.score); } })); });
 
+    // ---- Photo Hunt: a shared checklist per team, no points. The teams picked at the start stay for the whole trip.
+    S.hunt = null;
+    of("U").forEach(e => { if (!S.hunt && sets[e.b]) S.hunt = { set: sets[e.b], done: sets[e.b].teams.map(() => ({})) }; });
+    if (S.hunt) of("W").forEach(e => { const [d, tm, n, v] = e.b.split("-"), D = S.hunt.done[parseInt(tm, 36)]; if (d !== S.hunt.set.id || !D || !content.hunt[n]) return; D[n] = v === "1" ? D[n] || e.id : null; });
+
     // ---- Era Swap: one scored turn per player per set of teams
     S.turns = {};
     of("E").forEach(e => { const [d, n] = e.b.split("-"), s = sets[d]; if (!s) return; const k = d + e.id; if (S.turns[k] != null) return; const team = s.teams.find(t => t.includes(e.id)); if (!team) return;

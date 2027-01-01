@@ -12,6 +12,7 @@
     triple: { n: "Triple Take", b: "Three clues, three eras, one answer.", i: "🧩", team: 1 },
     music: { n: "Mixtape", b: "Music trivia from the 70s to now. One answer per team.", i: "🎵", team: 1 },
     swap: { n: "Era Swap", b: "60 seconds to describe things from someone else's era.", i: "⏱️", team: 1 },
+    hunt: { n: "Photo Hunt", b: "A scavenger hunt for the whole trip.", i: "📸", team: 1 },
     likely: { n: "Most Likely To", b: "Vote in secret, then see what everyone thinks.", i: "🗳️" },
     trivia: { n: "Dominican Trivia", b: "Ten quick rounds of five.", i: "🇩🇴" },
     lies: { n: "Two Truths and a Lie", b: "Enter yours, then catch everyone else's.", i: "🤥" },
@@ -126,11 +127,11 @@
   function home() {
     const d = day(), sorted = [...S.players].sort((a, b) => b.total - a.total), best = sorted[0], M = S.missions[today()] || {};
     const open = S.bets.filter(b => b.day <= d && !b.ans && b.g[my()] == null).length, lies = S.lies.filter(l => l.by !== my() && l.g[my()] == null).length, votes = S.likely.filter(l => l.open && l.started && !l.voted(my())).length;
-    const r = S.rounds[S.rounds.length - 1], tags = { triple: r && r.play[myTeam(r.set)]?.some(c => !c.done) ? "Your turn" : "", likely: votes ? "Vote" : "", lies: lies ? lies + " to guess" : "", bets: open ? open + " open" : "", missions: !M[my()] ? "New mission" : !M[my()].res ? "Active" : "", trivia: `${S.trivia.filter(t => t[my()]).length} of ${S.trivia.length}` };
+    const r = S.rounds[S.rounds.length - 1], tags = { triple: r && r.play[myTeam(r.set)]?.some(c => !c.done) ? "Your turn" : "", likely: votes ? "Vote" : "", lies: lies ? lies + " to guess" : "", bets: open ? open + " open" : "", missions: !M[my()] ? "New mission" : !M[my()].res ? "Active" : "", hunt: S.hunt && myTeam(S.hunt.set) >= 0 ? `${found(S.hunt.done[myTeam(S.hunt.set)])} of ${Q.hunt.length}` : "", trivia: `${S.trivia.filter(t => t[my()]).length} of ${S.trivia.length}` };
     const tile = k => `<button class="game" data-h="${k}"><i>${GAMES[k].i}</i><span><b>${GAMES[k].n}</b>${GAMES[k].b}</span>${tags[k] ? `<em>${tags[k]}</em>` : ""}</button>`;
     app.innerHTML = `<div class="hero">${SCENE}<h1>${esc(C.title)}</h1><p>${d < 0 ? "Starts soon" : d >= C.days ? "What a trip" : `Day ${d + 1} of ${C.days}`}</p></div><div class="wrap">
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="link" data-h="who">Switch player</button></div>
-      <h2 class="sect">Team games</h2><button class="game teams" data-h="teams"><i>👥</i><span><b>Teams</b>${S.teams && myTeam(S.teams) >= 0 ? `You're on ${tname(myTeam(S.teams))} with ${S.teams.teams[myTeam(S.teams)].filter(x => x !== my()).map(nm).join(" and ") || "nobody yet"}.` : S.teams ? "Teams are set. Pick yours." : "Start here: mix everyone into teams of 3."}</span></button>${tile("triple")}${tile("music")}${tile("swap")}
+      <h2 class="sect">Team games</h2><button class="game teams" data-h="teams"><i>👥</i><span><b>Teams</b>${S.teams && myTeam(S.teams) >= 0 ? `You're on ${tname(myTeam(S.teams))} with ${S.teams.teams[myTeam(S.teams)].filter(x => x !== my()).map(nm).join(" and ") || "nobody yet"}.` : S.teams ? "Teams are set. Pick yours." : "Start here: mix everyone into teams of 3."}</span></button>${tile("triple")}${tile("music")}${tile("swap")}${tile("hunt")}
       <h2 class="sect">Everyone plays</h2>${["likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
       <h2 class="sect">Leaderboard</h2><button class="game" data-h="board"><i>🏆</i><span><b>${best && best.total > 0 ? `${esc(best.name)} leads with ${best.total}` : "No points yet"}</b>You have ${mine() ? mine().total : 0} points.</span></button>
       <p class="foot"><button class="link" id="share">Share the link</button> · <button class="link" data-h="setup">Players and reset</button></p><p id="net"></p></div>`;
@@ -211,6 +212,27 @@
     on("#lock", () => { clearTimeout(music.t); seenQ[id] = c; if (!(mineIn(S.music[i]) || { a: {} }).a[c]) post(PC.row("H", [i, c, set.id, team.toString(36), pick].join("-"))); route(); });
     on("#nx", () => { seenQ[id] = c + 1; scrollTo(0, 0); route(); });
     clean.push(() => clearTimeout(music.t));
+  }
+
+  /* ---------- Photo Hunt ---------- */
+  const found = D => Object.values(D).filter(Boolean).length;
+  function hunt() {
+    const H = S.hunt, T = S.teams;
+    if (!H) {
+      if (!T) return needTeams("Photo Hunt");
+      shell("Photo Hunt", `<div class="card"><h2>${Q.hunt.length} photos, all trip long</h2><p>Your team shares one list. Take a photo, then check it off. Most found when you leave wins.</p></div><div class="card"><h2>Teams for the hunt</h2>${T.teams.map((t, i) => `<div class="row"><span><b>${tname(i)}</b> <small>${t.map(nm).join(", ")}</small></span></div>`).join("")}<p class="note">These stay the same for the whole trip, even if you mix new teams for the other games.</p></div><button class="btn big" id="go">Start the hunt with these teams</button><button class="btn alt" data-h="teams">Change teams first</button>`);
+      return on("#go", b => { if (!sure(b, "Tap again. Hunt teams can't be remixed later")) return; post(PC.row("U", T.id)); route(); });
+    }
+    const ti = myTeam(H.set);
+    if (ti < 0) {
+      shell("Photo Hunt", `<div class="card"><h2>Pick your hunt team</h2><div class="opts">${H.set.teams.map((t, i) => `<button class="btn alt" data-j="${i}">${tname(i)}: ${t.map(nm).join(", ") || "empty"}</button>`).join("")}</div></div>`);
+      return on("[data-j]", b => { post(PC.row("K", H.set.id + "-" + (+b.dataset.j).toString(36))); route(); });
+    }
+    const D = H.done[ti];
+    shell("Photo Hunt", `<div class="card"><h2>${tname(ti)}: ${found(D)} of ${Q.hunt.length} found</h2>${H.set.teams.map((t, i) => ({ t, i, s: found(H.done[i]) })).sort((a, b) => b.s - a.s).map(r => `<div class="row"><span><b>${tname(r.i)}</b> <small>${r.t.map(nm).join(", ")}</small></span><b>${r.s}</b></div>`).join("")}</div>
+      <p class="note">Tap to check one off for your team. Tap again to undo. Ask before photographing anyone outside the group.</p>
+      ${Q.hunt.map((h, k) => `<button class="game check ${D[k] ? "on" : ""}" role="checkbox" aria-checked="${!!D[k]}" data-k="${k}"><i>${D[k] ? "✓" : ""}</i><span><b>${esc(h)}</b>${D[k] ? "Checked off by " + nm(D[k]) : ""}</span></button>`).join("")}`);
+    on("[data-k]", b => { const k = b.dataset.k, y = scrollY; post(PC.row("W", [H.set.id, ti.toString(36), k, D[k] ? 0 : 1].join("-"))); route(); scrollTo(0, y); });
   }
 
   /* ---------- Era Swap ---------- */
@@ -333,7 +355,7 @@
     on("#rb", () => { if ($("#rs").value.trim().toUpperCase() !== "RESET") return toast("Type RESET first"); $("#rs").value = ""; post(PC.row("Z", "reset")); toast("Fresh start"); go(""); });
   }
 
-  const PAGES = { triple, music, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
+  const PAGES = { triple, music, hunt, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
   function route(quiet) {
     clean.forEach(f => f()); clean = []; busy = false;
     const [p, a] = page();
