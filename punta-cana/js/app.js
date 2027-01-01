@@ -14,6 +14,7 @@
     swap: { n: "Era Swap", b: "60 seconds to describe things from someone else's era.", i: "⏱️", team: 1 },
     hunt: { n: "Photo Hunt", b: "A scavenger hunt for the whole trip.", i: "📸", team: 1 },
     quick: { n: "Quick Draw", b: "Live quiz. Everyone at once, and faster is better.", i: "⚡" },
+    face: { n: "Face Value", b: "Phone on your forehead. Everyone sees the word but you.", i: "🙈", fun: 1 },
     likely: { n: "Most Likely To", b: "Vote in secret, then see what everyone thinks.", i: "🗳️" },
     trivia: { n: "Dominican Trivia", b: "Ten quick rounds of five.", i: "🇩🇴" },
     lies: { n: "Two Truths and a Lie", b: "Enter yours, then catch everyone else's.", i: "🤥" },
@@ -134,7 +135,7 @@
     app.innerHTML = `<div class="hero">${SCENE}<h1>${esc(C.title)}</h1><p>${d < 0 ? "Starts soon" : d >= C.days ? "What a trip" : `Day ${d + 1} of ${C.days}`}</p></div><div class="wrap">
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="link" data-h="who">Switch player</button></div>
       <h2 class="sect">Team games</h2><button class="game teams" data-h="teams"><i>👥</i><span><b>Teams</b>${S.teams && myTeam(S.teams) >= 0 ? `You're on ${tname(myTeam(S.teams))} with ${S.teams.teams[myTeam(S.teams)].filter(x => x !== my()).map(nm).join(" and ") || "nobody yet"}.` : S.teams ? "Teams are set. Pick yours." : "Start here: mix everyone into teams of 3."}</span></button>${tile("triple")}${tile("music")}${tile("swap")}${tile("hunt")}
-      <h2 class="sect">Everyone plays</h2>${["quick", "likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
+      <h2 class="sect">Everyone plays</h2>${["quick", "face", "likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
       <h2 class="sect">Leaderboard</h2><button class="game" data-h="board"><i>🏆</i><span><b>${best && best.total > 0 ? `${esc(best.name)} leads with ${best.total}` : "No points yet"}</b>You have ${mine() ? mine().total : 0} points.</span></button>
       <p class="foot"><button class="link" id="share">Share the link</button> · <button class="link" data-h="setup">Players and reset</button></p><p id="net"></p></div>`;
     on("[data-h]", b => go(b.dataset.h)); status();
@@ -318,6 +319,34 @@
     tm = setInterval(step, 100); step();
   }
 
+  /* ---------- Face Value: needs one phone, sends nothing ---------- */
+  function face(d) {
+    const deck = d === "all" ? { name: "Everything", w: Q.face.flatMap(x => x.w) } : Q.face[d];
+    if (!deck) return shell("Face Value", `<div class="card"><ol><li>Pick a deck. One person is the guesser.</li><li>The guesser holds the phone on their forehead, screen facing out.</li><li>Everyone else gives clues, or answers yes or no questions. Don't say the word!</li><li>Someone in the group taps <b>Got it</b> or <b>Pass</b>, so the guesser never looks.</li></ol></div>
+      ${Q.face.map((x, k) => `<button class="game" data-h="face/${k}"><i>${x.i}</i><span><b>${esc(x.name)}</b>${x.w.length} cards</span></button>`).join("")}<button class="game" data-h="face/all"><i>🔀</i><span><b>Everything</b>All decks, mixed</span></button><p class="note">Just for fun: no points, and one phone is enough.</p>`);
+    shell(esc(deck.name), `<div class="card"><h2>How do you want to play?</h2><p>Hand the phone to the guesser before you tap. The first word shows after a 5-second countdown.</p><button class="btn big" data-s="60">Fast: 60 seconds</button><button class="btn big" data-s="120">Longer: 2 minutes</button><button class="btn alt big" data-s="0">No timer, yes or no questions</button></div>`, "face");
+    on("[data-s]", b => faceRun(d, deck, +b.dataset.s));
+  }
+  function faceRun(d, deck, secs) {
+    busy = true; let end = 0, word = "", list = [], tm = null, over = false, wake = null, lastTap = 0;
+    try { navigator.wakeLock && navigator.wakeLock.request("screen").then(w => { if (over) w.release(); else wake = w; }).catch(() => {}); } catch {}
+    const halt = () => { over = true; clearInterval(tm); removeEventListener("resize", fit); if (wake) wake.release().catch(() => {}); wake = null; };
+    clean.push(halt);
+    // Words this phone has shown don't come back until the deck runs out.
+    const next = () => { let used = ls.get("faceUsed", []), left = deck.w.filter(w => !used.includes(w)); if (!left.length) { used = used.filter(w => !deck.w.includes(w)); left = deck.w.filter(w => w !== word); } word = left[Math.floor(Math.random() * left.length)]; ls.set("faceUsed", [...used, word]); };
+    // As big as the screen allows, without splitting a word.
+    function fit() { const box = document.getElementById("fw"); if (!box) return; const t = box.firstElementChild; let lo = 20, hi = 260; while (hi - lo > 2) { const m = (lo + hi) / 2; t.style.fontSize = m + "px"; if (t.scrollWidth <= box.clientWidth && t.scrollHeight <= box.clientHeight) lo = m; else hi = m; } t.style.fontSize = lo + "px"; }
+    const show = () => { app.innerHTML = `<div class="face"><div class="qtop"><span>${list.filter(x => x[1]).length} right</span><b id="ft"></b><button class="qx" id="stop">Stop</button></div><div id="fw"><div>${esc(word)}</div></div><div class="pbtn"><button id="pass">Pass</button><button id="got">Got it!</button></div></div>`; fit(); tick(); lastTap = Date.now();
+      on("#pass", () => tap(0)); on("#got", () => tap(1)); on("#stop", b => { if (sure(b, "Tap again")) done(); }); };
+    const tap = ok => { if (over || Date.now() - lastTap < 500) return; list.push([word, ok]); try { navigator.vibrate && navigator.vibrate(ok ? 80 : 30); } catch {} next(); show(); };
+    const tick = () => { if (!secs) return; const left = Math.ceil((end - Date.now()) / 1000), el = document.getElementById("ft"); if (el) { el.textContent = Math.max(0, left); el.className = left <= 10 ? "low" : ""; } if (left <= 0 && !over) done(); };
+    const done = () => { halt(); busy = false; try { navigator.vibrate && navigator.vibrate([300, 100, 300]); } catch {}
+      const n = list.filter(x => x[1]).length; shell("Face Value", `<div class="card win"><p class="huge">${n} right</p></div><div class="card">${list.map(([w, ok]) => `<div class="row"><span>${esc(w)}</span><b>${ok ? "✓" : "passed"}</b></div>`).join("")}<div class="row"><span>${esc(word)}</span><b>last one</b></div></div><button class="btn big" id="ag">Next guesser, same deck</button><button class="btn alt" data-h="face">Other decks</button>`, "face"); on("#ag", () => { scrollTo(0, 0); route(); }); scrollTo(0, 0); };
+    const t0 = Date.now() + 5000;
+    app.innerHTML = `<div class="face"><div class="qmid"><h1>Phone on your forehead</h1><div class="count" id="fc">5</div><p>Screen facing everyone else. No peeking!</p></div></div>`;
+    tm = setInterval(() => { const l = Math.ceil((t0 - Date.now()) / 1000), el = document.getElementById("fc"); if (l > 0) { if (el) el.textContent = l; return; } if (el) { clearInterval(tm); end = Date.now() + secs * 1000; next(); show(); addEventListener("resize", fit); tm = setInterval(tick, 200); } }, 100);
+  }
+
   /* ---------- Era Swap ---------- */
   const OWN = ["", "now", "mid", "mid", "old"], ERAN = { old: ERA[0], mid: ERA[1], now: ERA[2] };
   function cardsFor(T, p) {
@@ -425,7 +454,7 @@
   /* ---------- leaderboard, setup ---------- */
   function board() {
     let rank = 0, prev = null; const list = [...S.players].sort((a, b) => b.total - a.total || a.rank - b.rank);
-    shell("Leaderboard", `<div class="card">${list.map((p, i) => { if (p.total !== prev) { rank = i + 1; prev = p.total; } return `<details class="lb ${p.id === my() ? "me" : ""}"><summary><i>${rank}</i><b>${esc(p.name)}</b><strong>${p.total}</strong></summary>${Object.keys(GAMES).map(g => `<div class="row"><span>${GAMES[g].n}</span><b>${p.pts[g]}</b></div>`).join("")}</details>`; }).join("") || "<p>Nobody has joined yet.</p>"}</div><p class="note">Tap a name to see where the points came from. In team games, everyone on the team gets the team's points.</p>`);
+    shell("Leaderboard", `<div class="card">${list.map((p, i) => { if (p.total !== prev) { rank = i + 1; prev = p.total; } return `<details class="lb ${p.id === my() ? "me" : ""}"><summary><i>${rank}</i><b>${esc(p.name)}</b><strong>${p.total}</strong></summary>${Object.keys(GAMES).filter(g => g in p.pts).map(g => `<div class="row"><span>${GAMES[g].n}</span><b>${p.pts[g]}</b></div>`).join("")}</details>`; }).join("") || "<p>Nobody has joined yet.</p>"}</div><p class="note">Tap a name to see where the points came from. In team games, everyone on the team gets the team's points.</p>`);
   }
   function setup() {
     let band = 0;
@@ -438,7 +467,7 @@
     on("#rb", () => { if ($("#rs").value.trim().toUpperCase() !== "RESET") return toast("Type RESET first"); $("#rs").value = ""; post(PC.row("Z", "reset")); toast("Fresh start"); go(""); });
   }
 
-  const PAGES = { triple, music, hunt, quick, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
+  const PAGES = { triple, music, hunt, quick, face, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
   function route(quiet) {
     clean.forEach(f => f()); clean = []; busy = false; onData = null;
     const [p, a] = page();
