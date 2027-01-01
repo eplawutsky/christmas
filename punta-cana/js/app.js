@@ -14,6 +14,7 @@
     swap: { n: "Era Swap", b: "60 seconds to describe things from someone else's era.", i: "⏱️", team: 1 },
     hunt: { n: "Photo Hunt", b: "A scavenger hunt for the whole trip.", i: "📸", team: 1 },
     quick: { n: "Quick Draw", b: "Live quiz. Everyone at once, and faster is better.", i: "⚡" },
+    camp: { n: "Campfire", b: "Quick rounds of dreams, memories, what-ifs and little challenges.", i: "🔥", fun: 1 },
     face: { n: "Face Value", b: "Phone on your forehead. Everyone sees the word but you.", i: "🙈", fun: 1 },
     likely: { n: "Most Likely To", b: "Vote in secret, then see what everyone thinks.", i: "🗳️" },
     trivia: { n: "Dominican Trivia", b: "Ten quick rounds of five.", i: "🇩🇴" },
@@ -134,8 +135,9 @@
     const tile = k => `<button class="game" data-h="${k}"><i>${GAMES[k].i}</i><span><b>${GAMES[k].n}</b>${GAMES[k].b}</span>${tags[k] ? `<em>${tags[k]}</em>` : ""}</button>`;
     app.innerHTML = `<div class="hero">${SCENE}<h1>${esc(C.title)}</h1><p>${d < 0 ? "Starts soon" : d >= C.days ? "What a trip" : `Day ${d + 1} of ${C.days}`}</p></div><div class="wrap">
       <div class="hello"><span>Playing as <b>${esc(me())}</b></span><button class="link" data-h="who">Switch player</button></div>
+      <h2 class="sect">No points, just fun</h2>${["camp", "face"].map(tile).join("")}
       <h2 class="sect">Team games</h2><button class="game teams" data-h="teams"><i>👥</i><span><b>Teams</b>${S.teams && myTeam(S.teams) >= 0 ? `You're on ${tname(myTeam(S.teams))} with ${S.teams.teams[myTeam(S.teams)].filter(x => x !== my()).map(nm).join(" and ") || "nobody yet"}.` : S.teams ? "Teams are set. Pick yours." : "Start here: mix everyone into teams of 3."}</span></button>${tile("triple")}${tile("music")}${tile("swap")}${tile("hunt")}
-      <h2 class="sect">Everyone plays</h2>${["quick", "face", "likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
+      <h2 class="sect">Everyone plays</h2>${["quick", "likely", "trivia", "lies", "bets", "missions"].map(tile).join("")}
       <h2 class="sect">Leaderboard</h2><button class="game" data-h="board"><i>🏆</i><span><b>${best && best.total > 0 ? `${esc(best.name)} leads with ${best.total}` : "No points yet"}</b>You have ${mine() ? mine().total : 0} points.</span></button>
       <p class="foot"><button class="link" id="share">Share the link</button> · <button class="link" data-h="setup">Players and reset</button></p><p id="net"></p></div>`;
     on("[data-h]", b => go(b.dataset.h)); status();
@@ -319,6 +321,33 @@
     tm = setInterval(step, 100); step();
   }
 
+  // A card that hasn't come up on this phone yet, until they've all been used.
+  function pickNew(store, cards, not) {
+    let used = ls.get(store, []), left = cards.filter(w => !used.includes(w));
+    if (!left.length) { used = used.filter(w => !cards.includes(w)); left = cards.filter(w => w !== not); }
+    const w = left[Math.floor(Math.random() * left.length)]; ls.set(store, [...used, w]); return w;
+  }
+
+  /* ---------- Campfire: one phone in the middle of the table. Answers are spoken, never typed or saved ---------- */
+  const ROUND = 6;
+  function camp(d) {
+    const one = Q.camp[d];
+    if (!one && d !== "mix") return shell("Campfire", `<div class="card"><p>Put one phone in the middle. Each round is ${ROUND} cards, and everyone answers out loud. Nothing is typed, saved or scored.</p><p><b>Skip any card, no reason needed.</b> You can also just listen.</p></div>
+      <button class="game teams" data-h="camp/mix"><i>🔥</i><span><b>Surprise round</b>${ROUND} cards from ${ROUND} different decks</span></button>${Q.camp.map((x, k) => `<button class="game" data-h="camp/${k}"><i>${x.i}</i><span><b>${esc(x.name)}</b>${typeof x.w[0] === "string" ? esc(x.w[0]) : esc(x.w[0][0])}</span></button>`).join("")}`);
+    busy = true;
+    const decks = one ? Array(ROUND).fill(one) : PC.shuffle(Q.camp, Math.random).slice(0, ROUND), names = PC.shuffle(S.players.map(p => p.name), Math.random);
+    let i = 0, tm = null, card, turn = 0;
+    clean.push(() => clearInterval(tm));
+    const deal = () => { const w = decks[i].w.map(x => typeof x === "string" ? x : x[0]), t = pickNew("campUsed", w, card && card.t); card = { t, d: decks[i], secs: decks[i].who === "team" ? decks[i].w[w.indexOf(t)][1] : 0 }; draw(); };
+    const draw = () => { clearInterval(tm); const n = names.length ? names[turn % names.length] : "";
+      shell(one ? esc(one.name) : "Surprise round", `<div class="dots">${decks.map((_, j) => `<i class="${j < i ? "ok" : j === i ? "now" : ""}"></i>`).join("")}</div><div class="card camp"><p class="tag">${card.d.i} ${esc(card.d.name)}</p><h2>${esc(card.t)}</h2><p class="note">${card.d.who === "team" ? "All together" : n ? (card.d.who === "one" ? `${esc(n)}'s card. Anyone else can join in` : `${esc(n)} goes first, then whoever likes`) : "Go around the table"}</p>${card.secs ? `<button class="btn alt" id="ct">Start a ${card.secs < 120 ? card.secs + "-second" : card.secs / 60 + "-minute"} timer</button>` : ""}</div>
+        <button class="btn big" id="nx">${i < ROUND - 1 ? "Next card" : "Finish the round"}</button><button class="btn alt big" id="sk">Skip, deal another</button>`, "camp");
+      on("#nx", () => { turn++; if (++i >= ROUND) return end(); scrollTo(0, 0); deal(); }); on("#sk", deal);
+      on("#ct", b => { b.disabled = true; const t1 = Date.now() + card.secs * 1000, tick = () => { const l = Math.ceil((t1 - Date.now()) / 1000); b.textContent = l > 0 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")}` : "Time! Or keep going"; if (l <= 0) { clearInterval(tm); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {} } }; tm = setInterval(tick, 250); tick(); }); };
+    const end = () => { clearInterval(tm); busy = false; shell("Campfire", `<div class="card win"><p class="huge">🔥</p><h2>That's the round</h2><p>Pass the phone to someone who hasn't picked yet.</p></div><button class="btn big" id="ag">Another round like this</button><button class="btn alt big" data-h="camp">Pick something else</button>`, "camp"); on("#ag", () => { scrollTo(0, 0); route(); }); };
+    deal();
+  }
+
   /* ---------- Face Value: needs one phone, sends nothing ---------- */
   function face(d) {
     const deck = d === "all" ? { name: "Everything", w: Q.face.flatMap(x => x.w) } : Q.face[d];
@@ -333,7 +362,7 @@
     const halt = () => { over = true; clearInterval(tm); removeEventListener("resize", fit); if (wake) wake.release().catch(() => {}); wake = null; };
     clean.push(halt);
     // Words this phone has shown don't come back until the deck runs out.
-    const next = () => { let used = ls.get("faceUsed", []), left = deck.w.filter(w => !used.includes(w)); if (!left.length) { used = used.filter(w => !deck.w.includes(w)); left = deck.w.filter(w => w !== word); } word = left[Math.floor(Math.random() * left.length)]; ls.set("faceUsed", [...used, word]); };
+    const next = () => { word = pickNew("faceUsed", deck.w, word); };
     // As big as the screen allows, without splitting a word.
     function fit() { const box = document.getElementById("fw"); if (!box) return; const t = box.firstElementChild; let lo = 20, hi = 260; while (hi - lo > 2) { const m = (lo + hi) / 2; t.style.fontSize = m + "px"; if (t.scrollWidth <= box.clientWidth && t.scrollHeight <= box.clientHeight) lo = m; else hi = m; } t.style.fontSize = lo + "px"; }
     const show = () => { app.innerHTML = `<div class="face"><div class="qtop"><span>${list.filter(x => x[1]).length} right</span><b id="ft"></b><button class="qx" id="stop">Stop</button></div><div id="fw"><div>${esc(word)}</div></div><div class="pbtn"><button id="pass">Pass</button><button id="got">Got it!</button></div></div>`; fit(); tick(); lastTap = Date.now();
@@ -467,7 +496,7 @@
     on("#rb", () => { if ($("#rs").value.trim().toUpperCase() !== "RESET") return toast("Type RESET first"); $("#rs").value = ""; post(PC.row("Z", "reset")); toast("Fresh start"); go(""); });
   }
 
-  const PAGES = { triple, music, hunt, quick, face, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
+  const PAGES = { triple, music, hunt, quick, face, camp, swap, likely, trivia, lies, bets, missions, teams, board, setup, who: () => signIn(true) };
   function route(quiet) {
     clean.forEach(f => f()); clean = []; busy = false; onData = null;
     const [p, a] = page();
